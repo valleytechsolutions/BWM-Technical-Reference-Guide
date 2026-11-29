@@ -6,7 +6,7 @@
 <p align="center"><strong>Board pinouts, manufacturer source files and power data.</strong><br>Every reference keeps its source, revision and review status. A Valleytech Solutions project, made for the workbench.</p>
 <p align="center">Makers · Educators · Students · Hobbyists · Engineers</p>
 
-<p align="center"><a href="https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases">Downloads & release status</a> · <a href="https://github.com/valleytechsolutions/black-wire-pinouts">Browse the pinout collection</a> · <a href="docs/BUILDING.md">Build the app</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><a href="#install-the-desktop-app">Install the desktop app</a> · <a href="https://github.com/valleytechsolutions/black-wire-pinouts">Browse the pinout collection</a> · <a href="docs/BUILDING.md">Build the app</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 <p align="center"><img alt="Edition" src="https://img.shields.io/badge/edition-First_Edition_2026-d9b872?style=flat-square&labelColor=0a0808"> <img alt="Offline" src="https://img.shields.io/badge/reference_library-offline-d9b872?style=flat-square&labelColor=0a0808"> <img alt="Platforms" src="https://img.shields.io/badge/packages-Windows_%7C_Linux_DEB-d9b872?style=flat-square&labelColor=0a0808"></p>
 
 ![Inland ESP32 original pinout in the Black Wire guide](docs/screenshots/inland-reference.png)
@@ -16,6 +16,18 @@
 **[Use the web app](https://valleytech-black-wire-guide.pages.dev/) · [Read the wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Download the latest desktop release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest)**
 
 Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-paper displays, sensors and maker modules**. Search the exact model, inspect the original source, check its revision and keep useful boards saved locally. Hardware coverage and missing documentation are explicit.
+
+## Install the desktop app
+
+**Parrot OS on an Intel or AMD 64-bit laptop** — Run this line in a terminal as your normal desktop user. It installs the latest GitHub release and adds **Black Wire Technical Reference Guide** to your desktop and Applications menu.
+
+```sh
+bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot.sh) && bash -c "$setup"'
+```
+
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.7/Black-Wire-0.16.7-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+
+[Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
 
 ## November 26 Tindie pinouts / 0.16.6
 
@@ -206,9 +218,7 @@ The power desk includes **13 sourced profiles and 22 published operating observa
 
 ## Download and open
 
-Check [Releases](https://git.churchofmalware.org/Valleytech/BWM-Technical-Reference-Guide/releases) for the actual available assets and validation status. An absent platform asset means that platform has not been released.
-
-**[Download the latest release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest)**. For original images and PDFs without an application, use the separate [collection downloads](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/releases).
+Use the [desktop installation instructions](#install-the-desktop-app) or [download the latest GitHub release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest). For original images and PDFs without the application, use the [collection downloads](https://github.com/valleytechsolutions/black-wire-pinouts/releases/latest).
 
 | Platform | Package |
 |---|---|

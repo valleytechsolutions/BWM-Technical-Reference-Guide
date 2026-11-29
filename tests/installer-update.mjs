@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import http from 'node:http';
-import {spawn} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 if(process.env.CI!=='true')throw Error('Installer integration tests require a disposable CI runner');
 const win=process.platform==='win32',version=JSON.parse(await fs.readFile('package.json','utf8')).version;
@@ -15,9 +15,10 @@ await fs.mkdir(qa,{recursive:true});
 await fs.mkdir('data/qa',{recursive:true});
 const suffix=win?'-setup.exe':'.deb';
 async function asset(dir){const names=(await fs.readdir(dir)).filter(n=>n.endsWith(suffix));if(names.length!==1)throw Error(`Expected one ${suffix} package in ${dir}`);return path.join(dir,names[0]);}
-function run(command,args=[]){return new Promise((resolve,reject)=>{const child=spawn(command,args,{stdio:'inherit',windowsHide:true});child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error(`${path.basename(command)} exited ${code}`)));});}
-let executable=win?path.join(qa,'Installed app','Black Wire Technical Reference Guide.exe'):'/usr/bin/black-wire-technical-reference-guide';
-async function install(file){if(win)await run(file,['/S',`/D=${path.dirname(executable)}`]);else await run('sudo',['apt-get','install','-y','--allow-downgrades',file]);}
+function run(command,args=[],env=process.env){return new Promise((resolve,reject)=>{const child=spawn(command,args,{stdio:'inherit',windowsHide:true,env});child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error(`${path.basename(command)} exited ${code}`)));});}
+const product='Black Wire Technical Reference Guide';
+const executable=win?path.join(process.env.LOCALAPPDATA,'Programs',product,`${product}.exe`):'/usr/bin/black-wire-technical-reference-guide';
+async function install(file){if(win)await run(file,['/S','/currentuser']);else await run('sudo',['apt-get','install','-y','--allow-downgrades',file]);}
 const env={...process.env,BLACKWIRE_TEST_DATA:data};
 async function launch(expected){
  const app=await electron.launch({executablePath:executable,env,chromiumSandbox:true,timeout:90000});
@@ -34,7 +35,31 @@ async function launch(expected){
 }
 const released=await asset(output);
 await install(released);
+let launcher;
+if(win){
+ const folders=JSON.parse(execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',"ConvertTo-Json @([Environment]::GetFolderPath('DesktopDirectory'),[Environment]::GetFolderPath('Programs')) -Compress"],{encoding:'utf8'}));
+ const [desktop,startMenu]=folders.map(folder=>path.join(folder,`${product}.lnk`));
+ await fs.access(startMenu);
+ await fs.unlink(desktop); // A fresh install must have created it. Rerunning the installer must repair it.
+ await install(released);
+ launcher=desktop;
+}else{
+ launcher='/usr/share/applications/black-wire-technical-reference-guide.desktop';
+ const entry=await fs.readFile(launcher,'utf8');
+ expect(entry).toContain(`Name=${product}\n`);
+ expect(entry).toContain(`Exec="${await fs.realpath(executable)}" %U\n`);
+}
 let active=await launch(version);
+if(win){
+ const link=await active.app.evaluate(({shell},filename)=>shell.readShortcutLink(filename),launcher);
+ expect(path.normalize(link.target).toLowerCase()).toBe(executable.toLowerCase());
+ expect(link.args).toBe('');
+}
+// Opening the OS launcher must reach this installed instance. The app forwards subsequent launches.
+await active.app.evaluate(({app})=>{app.once('second-instance',()=>{globalThis.launcherReachedApp=true;});});
+if(win)await run('powershell.exe',['-NoProfile','-NonInteractive','-Command','Start-Process -FilePath $env:BLACKWIRE_TEST_LAUNCHER'],{...env,BLACKWIRE_TEST_LAUNCHER:launcher});
+else await run('gio',['launch',launcher],env);
+await expect.poll(()=>active.app.evaluate(()=>globalThis.launcherReachedApp),{timeout:60000}).toBe(true);
 let catalog=await active.page.evaluate(()=>fetch('/catalog.json').then(r=>r.json()));
 const board=catalog.boards.find(b=>b.name==='Teensy 4.1');const image=board.assets.find(a=>a.type==='pinout image');
 const pdf=catalog.boards.flatMap(b=>b.assets).find(a=>a.extension==='pdf');
@@ -99,5 +124,5 @@ const cached=await active.page.evaluate(async file=>Array.from(new Uint8Array(aw
 expect(createHash('sha256').update(Buffer.from(cached)).digest('hex')).toBe(image.hash);
 await active.app.close();server.close();
 await fs.mkdir('data/qa',{recursive:true});
-await fs.writeFile(`data/qa/installer-${mode}.json`,JSON.stringify({passed:true,platform:process.platform,mode,version,checks:['fresh package install','native sandboxed launch','on-demand image and PDF checksum','failed update check recovery','real update download','real update install and automatic relaunch','workbench persistence','offline cache persistence',...(win?['legacy library migration']:[])]},null,2));
+await fs.writeFile(`data/qa/installer-${mode}.json`,JSON.stringify({passed:true,platform:process.platform,mode,version,checks:['fresh package install',win?'desktop shortcut target, explicit repair and shell launch':'application-menu entry target and GIO launch','native sandboxed launch','on-demand image and PDF checksum','failed update check recovery','real update download','real update install and automatic relaunch','workbench persistence','offline cache persistence',...(win?['legacy library migration']:[])]},null,2));
 console.log(`PASS ${mode}: clean install, updater ${version}, preserved saved data and offline references.`);

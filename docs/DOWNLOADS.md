@@ -1,10 +1,22 @@
 # Install and update Black Wire
 
-Download from the [official releases](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest). GitHub's automatic source ZIP is not an installer. The current Gitea mirror is pending; GitHub is the canonical download and updater host.
+Download the desktop application from the [latest GitHub release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest). Choose the Windows setup EXE or Linux amd64 DEB under **Assets**.
+
+## Parrot OS on Intel or AMD 64-bit
+
+Run this command in a terminal opened from your graphical desktop, as your normal user. The installer checks the architecture, downloads the latest stable DEB and verifies its SHA-256 against the same release. APT may prompt for your password.
+
+```sh
+bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot.sh) && bash -c "$setup"'
+```
+
+Double-click **Black Wire Technical Reference Guide** on your desktop. The same app is available by name in the Applications menu. If your desktop asks, choose **Allow Launching** or **Trust and Launch** for the shortcut. You can rerun the command to install a newer release or restore the shortcut.
+
+To check your laptop's architecture, run `dpkg --print-architecture`. The desktop package supports `amd64`. For `arm64` or `i386`, use the [browser guide](https://valleytech-black-wire-guide.pages.dev/). [Read the installer](../scripts/install-parrot.sh)
 
 ## Windows x64
 
-Run **Black-Wire-0.16.6-windows-x64-setup.exe**. This is the only installer file you need; it creates Start menu and desktop shortcuts. Windows 10/11 x64 is the intended platform; release notes identify the exact native test environments.
+Run [Black-Wire-0.16.7-windows-x64-setup.exe](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.7/Black-Wire-0.16.7-windows-x64-setup.exe). Setup creates **Black Wire Technical Reference Guide** on the desktop and in the Start menu. To restore a missing desktop shortcut, rerun Setup. Windows 10/11 x64 is the intended platform. Release notes list the native test environments.
 
 An installation for all users can request administrator approval during setup and future updates. Use your normal Windows account and your organization's installation policy.
 
@@ -17,7 +29,7 @@ Users of 0.13 or earlier must install this version once to gain the updater. Set
 **Ubuntu/Debian desktop: prefer the DEB.** Open it with your package manager, or run:
 
 ```sh
-sudo apt install ./Black-Wire-0.16.6-linux-amd64.deb
+sudo apt install ./Black-Wire-0.16.7-linux-amd64.deb
 ```
 
 The package installs dependencies and an application-menu entry. In-app updates use the system package manager and may request administrator authentication through PolicyKit. A desktop PolicyKit authentication agent is required unless the account has passwordless sudo. Do not run the app as root.
@@ -47,7 +59,7 @@ This normal release's Windows package is **unsigned**. A normal GitHub release d
 Compare the download to SHA256SUMS.txt from the same release:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Black-Wire-0.16.6-windows-x64-setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Black-Wire-0.16.7-windows-x64-setup.exe'
 ```
 
 ```sh
@@ -56,4 +68,4 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 Update files have checksum verification; references are verified against the app's pinned SHA-256 index. Checksums do not substitute for publisher signing. macOS source remains available, but **no newly validated macOS installer is included**. Earlier releases remain unchanged.
 
-[Release notes](RELEASE-0.16.6.md) · [Build instructions](BUILDING.md) · [Updater supported targets](https://www.electron.build/v26/docs/features/auto-update/)
+[Release notes](RELEASE-0.16.7.md) · [Build instructions](BUILDING.md) · [Updater supported targets](https://www.electron.build/v26/docs/features/auto-update/)

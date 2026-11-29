@@ -1,7 +1,7 @@
 {
   "name": "black-wire-technical-reference-guide",
   "productName": "Black Wire Technical Reference Guide",
-  "version": "0.16.6",
+  "version": "0.16.7",
   "description": "An offline workbench for board pinouts, manufacturer references and power data.",
   "author": {
     "name": "Kal / Valleytech Solutions",
@@ -106,17 +106,17 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Black Wire Technical Reference Guide",
       "artifactName": "Black-Wire-${version}-windows-${arch}-setup.${ext}"
     }
   },
   "packageManager": "pnpm@11.19.0",
-  "homepage": "https://github.com/valleytechsolutions/black-wire-desktop",
+  "homepage": "https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide",
   "repository": {
     "type": "git",
-    "url": "https://github.com/valleytechsolutions/black-wire-desktop.git"
+    "url": "https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide.git"
   },
   "license": "MIT",
   "dependencies": {

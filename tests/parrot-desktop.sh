@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Exercise the installed .desktop file in Caja on an isolated Parrot amd64 VM.
+set -euo pipefail
+
+vm() {
+    local version=$1 work=$2
+    [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a numeric release version" >&2; return 2; }
+    mkdir -p "$work/output" "$work/root"
+    local image=parrotsec/core@sha256:21c0817dc702ed224cc62abd6feb2220ddb2d2a45317899795b060fa902ed771
+    local container
+    container=$(docker create --platform linux/amd64 --env DEBIAN_FRONTEND=noninteractive --entrypoint /bin/bash "$image" -ec '
+        apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
+        apt-get -o Acquire::Retries=3 install -y --no-install-recommends linux-image-amd64 initramfs-tools busybox kmod iproute2 ca-certificates curl sudo python3 \
+            caja openbox xvfb xauth xdotool wmctrl xdg-user-dirs dbus-x11 gvfs-daemons scrot tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+        useradd --create-home --shell /bin/bash reader
+        printf "reader ALL=(ALL) NOPASSWD: ALL\n" >/etc/sudoers.d/reader
+        chmod 440 /etc/sudoers.d/reader
+        apt-get clean
+    ')
+    trap "docker rm -f '$container' >/dev/null || true" EXIT
+    docker start -a "$container"
+    [[ $(docker inspect --format '{{.State.ExitCode}}' "$container") == 0 ]]
+    docker export "$container" | sudo tar --numeric-owner -xpf - -C "$work/root"
+    sudo install -Dm755 tests/parrot-desktop.sh "$work/root/opt/blackwire-qa/check"
+    grep -E '^bash -c .*https://raw\.githubusercontent\.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot\.sh' README.md >"$work/readme-command"
+    [[ $(wc -l <"$work/readme-command") == 1 ]]
+    sudo install -m644 "$work/readme-command" "$work/root/opt/blackwire-qa/readme-command"
+    printf '%s\n' "$version" | sudo tee "$work/root/opt/blackwire-qa/version" >/dev/null
+    local kernel ramdisk
+    kernel=$(find "$work/root/boot" -maxdepth 1 -name 'vmlinuz-*' -print -quit)
+    ramdisk="$work/root/boot/initrd.img-${kernel##*/vmlinuz-}"
+    sudo install -m644 "$kernel" "$work/vmlinuz"
+    sudo install -m644 "$ramdisk" "$work/initrd"
+    truncate -s 8G "$work/parrot.img"
+    sudo mkfs.ext4 -qF -d "$work/root" "$work/parrot.img"
+    local -a launch=(qemu-system-x86_64 -accel tcg,thread=multi -cpu max)
+    if [[ -c /dev/kvm ]]; then
+        # Keep the runner's UID and use the existing KVM device group for this process.
+        launch=(sudo -u "$(id -un)" -g "$(stat -c %G /dev/kvm)" qemu-system-x86_64 -accel kvm -cpu host)
+    fi
+    timeout 25m "${launch[@]}" -m 3072 -smp 2 -no-reboot -display none -monitor none \
+        -kernel "$work/vmlinuz" -initrd "$work/initrd" \
+        -append 'root=/dev/vda rw console=ttyS0 init=/opt/blackwire-qa/check panic=10' \
+        -drive "if=virtio,format=raw,file=$work/parrot.img" -nic user,model=virtio-net-pci \
+        -virtfs "local,path=$work/output,mount_tag=results,security_model=none" \
+        -serial stdio | tee "$work/output/serial.log"
+    grep -Fxq PASS "$work/output/desktop-result.txt"
+}
+
+guest_init() {
+    [[ $$ == 1 && $(id -u) == 0 ]] || { echo "Guest init requires PID 1 in the test VM" >&2; return 2; }
+    mountpoint -q /proc || mount -t proc proc /proc
+    grep -q 'init=/opt/blackwire-qa/check' /proc/cmdline
+    mountpoint -q /sys || mount -t sysfs sysfs /sys
+    mountpoint -q /dev || mount -t devtmpfs devtmpfs /dev
+    mkdir -p /dev/pts /dev/shm /run /mnt/results
+    mountpoint -q /dev/pts || mount -t devpts devpts /dev/pts
+    mountpoint -q /dev/shm || mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+    trap 'echo "VM test exit: $?"; sync; busybox reboot -f' EXIT
+    modprobe 9pnet_virtio
+    mount -t 9p -o trans=virtio,version=9p2000.L results /mnt/results
+    . /etc/os-release
+    [[ $ID == parrot && $(dpkg --print-architecture) == amd64 ]]
+    cat /etc/os-release >/mnt/results/os-release.txt
+    uname -a >/mnt/results/kernel.txt
+    modprobe virtio_net
+    ip link set lo up
+    local nic
+    nic=$(ls /sys/class/net | grep -vx lo | head -1)
+    ip link set "$nic" up
+    ip addr add 10.0.2.15/24 dev "$nic"
+    ip route add default via 10.0.2.2
+    printf 'nameserver 10.0.2.3\n' >/etc/resolv.conf
+    dbus-uuidgen --ensure
+    mkdir -p /run/dbus
+    dbus-daemon --system --fork
+    local uid
+    uid=$(id -u reader)
+    install -d -m700 -o reader -g reader "/run/user/$uid" /home/reader/proof
+    local status=0
+    runuser -u reader -- env HOME=/home/reader XDG_RUNTIME_DIR="/run/user/$uid" XDG_CURRENT_DESKTOP=MATE LANG=C.UTF-8 \
+        dbus-run-session -- xvfb-run -a --server-args='-screen 0 1024x600x24 -nolisten tcp' \
+        /opt/blackwire-qa/check desktop || status=$?
+    cp -a /home/reader/proof/. /mnt/results/
+    if [[ $status == 0 ]]; then printf 'PASS\n' >/mnt/results/desktop-result.txt; fi
+    return "$status"
+}
+
+desktop() {
+    [[ $(id -u) != 0 ]]
+    cd "$HOME"
+    mkdir -p Desktop .config
+    printf 'XDG_DESKTOP_DIR="$HOME/Desktop"\n' >.config/user-dirs.dirs
+    openbox >proof/openbox.log 2>&1 &
+    local version desktop_dir launcher window
+    version=$(cat /opt/blackwire-qa/version)
+    cp /opt/blackwire-qa/readme-command proof/readme-command.txt
+    bash /opt/blackwire-qa/readme-command 2>&1 | tee proof/installer.log
+    [[ $(dpkg-query -W -f='${Version}' black-wire-technical-reference-guide) == "$version" ]]
+    desktop_dir=$(xdg-user-dir DESKTOP)
+    launcher="$desktop_dir/black-wire-technical-reference-guide.desktop"
+    test -x "$launcher"
+    gio info -a 'metadata::*' "$launcher" >proof/launcher-metadata.txt
+    # Caja's folder view activates the desktop entry through the graphical shell.
+    caja --no-desktop --browser "$desktop_dir" >proof/caja.log 2>&1 &
+    window=$(timeout 30 xdotool search --sync --onlyvisible --class caja | head -1)
+    xdotool windowactivate --sync "$window"
+    [[ $(find "$desktop_dir" -maxdepth 1 -type f | wc -l) == 1 ]]
+    xdotool key ctrl+a Return
+    trap 'scrot -o "$HOME/proof/final-screen.png" || true; wmctrl -lG >"$HOME/proof/windows.txt" || true' EXIT
+    window=$(timeout 90 xdotool search --sync --onlyvisible --name '^Black Wire Technical Reference Guide$' | head -1)
+    xdotool windowactivate --sync "$window"
+    wmctrl -lG >proof/windows.txt
+    xdotool getwindowgeometry --shell "$window" >proof/window-geometry.txt
+    xdotool getdisplaygeometry >proof/display-size.txt
+    screenshot_text() {
+        scrot -o "$1.png"
+        tesseract "$1.png" "$1" 2>/dev/null
+    }
+    wait_text() {
+        local dest=$1 pattern=$2
+        for _ in {1..30}; do
+            screenshot_text "$dest"
+            if grep -Eiq "$pattern" "$dest.txt"; then return 0; fi
+            sleep 1
+        done
+        cat "$dest.txt" >&2
+        return 1
+    }
+    wait_text proof/library 'Board library|Boards and devices'
+    xdotool key ctrl+k
+    xdotool type --clearmodifiers --delay 70 'Teensy 4.1'
+    wait_text proof/search 'Teensy'
+    xdotool key Return
+    wait_text proof/board 'PJRC|Pinout|board details'
+    grep -Eiq 'Teensy' proof/board.txt
+    python3 - <<'PY' >proof/renderer-sandbox.txt
+import os, pathlib
+for proc in pathlib.Path("/proc").glob("[0-9]*"):
+    try:
+        if proc.stat().st_uid != os.getuid():
+            continue
+        args = (proc / "cmdline").read_bytes().split(b"\0")
+        if b"--type=renderer" not in args or not any(b"black-wire" in arg.lower() for arg in args):
+            continue
+        assert b"--no-sandbox" not in args
+        status = (proc / "status").read_text().splitlines()
+        assert any(s.split() == ["Seccomp:", "2"] for s in status)
+        print("Non-root renderer", proc.name, "Seccomp filter mode 2")
+        break
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
+        continue
+else:
+    raise SystemExit("No running sandboxed Black Wire renderer was observed")
+PY
+    # Match a physically bundled preview to the installed board catalog and its build index.
+    python3 - <<'PY' | tee proof/bundled-asset.txt
+import hashlib, json, pathlib, subprocess
+paths = subprocess.check_output(["dpkg-query", "-L", "black-wire-technical-reference-guide"], text=True).splitlines()
+index_path = pathlib.Path(next(p for p in paths if p.endswith("/resources/desktop-library/index.json")))
+index = json.loads(index_path.read_text())
+seed = index_path.parent / "seed"
+catalog = json.loads((seed / "catalog.json").read_text())
+board = next(b for b in catalog["boards"] if b["name"] == "Teensy 4.1")
+asset = next(a for a in board["assets"] if a.get("thumb"))
+preview = next(f for f in index["files"] if f["path"] == asset["thumb"] and f["bundled"])
+assert hashlib.sha256((seed / preview["path"]).read_bytes()).hexdigest() == preview["sha256"]
+print(board["name"], index["snapshot"], preview["path"], preview["sha256"])
+PY
+    [[ $(cat proof/display-size.txt) == "1024 600" ]]
+    local width height
+    width=$(sed -n 's/^WIDTH=//p' proof/window-geometry.txt)
+    height=$(sed -n 's/^HEIGHT=//p' proof/window-geometry.txt)
+    ((width > 0 && height > 0 && width <= 1024 && height <= 600))
+}
+
+case "${1:-init}" in
+    vm) vm "$2" "$3" ;;
+    init) guest_init ;;
+    desktop) desktop ;;
+    *) exit 2 ;;
+esac

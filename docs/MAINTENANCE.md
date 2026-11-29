@@ -14,11 +14,13 @@ The [automatic website workflow](AUTOMATIC-DEPLOYMENT.md) builds and publishes m
 7. Push the desktop source and publish matching release assets when distributing a new app version. Since 0.14, run the native installer/update workflow on the candidate commit and publish its exact tested Windows installer/blockmap, Linux DEB, latest.yml and latest-linux.yml, plus SHA256SUMS.txt and validation reports. Upload into a draft, verify hashes/metadata, then publish a normal release. No Windows library ZIP parts are required. Keep old releases immutable. Future app releases must include update metadata so installed clients can update. Only advertise platform binaries actually tested; unsigned Windows packages can still trigger warnings. A software-only update does not require a new collection snapshot or collection release.
 8. Sync the local guide/app working copies and record actual deployment/release versions. Keep research caches, credentials, personal paths, QA logs and user workbench backups out of public artifacts.
 
+When changing the desktop installer or shortcuts, update the direct download links in the README and installation guide. After the release is public, dispatch `parrot-desktop.yml` with its version number to exercise the README command and the desktop launcher against the current GitHub download.
+
 Public destinations:
 
 - [Valleytech store guide](https://valleytechsolutions.tech/pages/bwm-technical-reference-guide)
 - [Full-screen guide](https://valleytech-black-wire-guide.pages.dev/)
-- [Pinout collection](https://git.churchofmalware.org/Valleytech/black-wire-pinouts)
-- [Desktop app](https://git.churchofmalware.org/Valleytech/BWM-Technical-Reference-Guide)
+- [Pinout collection](https://github.com/valleytechsolutions/black-wire-pinouts)
+- [Desktop app](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide)
 
-See [website deployment](WEBSITE.md) and the collection's [edition policy](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/EDITION.md). A printed edition is not ready until content and third-party print rights have been reviewed and its contents frozen.
+See [website deployment](WEBSITE.md) and the collection's [edition policy](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/EDITION.md). A printed edition is not ready until content and third-party print rights have been reviewed and its contents frozen.
