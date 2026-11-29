@@ -19,11 +19,7 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 ## Install the desktop app
 
-**Parrot OS on an Intel or AMD 64-bit laptop** — Run this line in a terminal as your normal desktop user. It installs the latest GitHub release and adds **Black Wire Technical Reference Guide** to your desktop and Applications menu.
-
-```sh
-bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot.sh) && bash -c "$setup"'
-```
+**Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
 **Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.7/Black-Wire-0.16.7-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
@@ -263,3 +259,11 @@ Black Wire and Valleytech logos belong to their creator. Manufacturer names and 
 [Open the wiring desk](https://valleytech-black-wire-guide.pages.dev/?tab=wiring) · [Read the wiring wiki](https://valleytech-black-wire-guide.pages.dev/wiki/wiring/)
 
 Version 0.12.0 adds 15 original connection diagrams and guides for RJ45/8P8C Ethernet, telephone terminals, UART, RS-232, RS-485, CAN, I2C, SPI, SWD, JTAG and RFID/NFC. Search by protocol or module, zoom and save diagrams, and open exact module references. Scope, signal direction, source documents and untested status stay visible. These are separate from physical board pinout counts. [Release details](docs/RELEASE-0.12.0.md).
+
+## Parrot OS one-line install
+
+On a 64-bit Intel or AMD laptop running Parrot OS, open a terminal as your normal desktop user and run this command.
+
+```sh
+bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot.sh) && bash -c "$setup"'
+```
