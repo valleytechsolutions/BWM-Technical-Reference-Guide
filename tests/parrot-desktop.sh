@@ -11,7 +11,7 @@ vm() {
     container=$(docker create --platform linux/amd64 --env DEBIAN_FRONTEND=noninteractive --entrypoint /bin/bash "$image" -ec '
         apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
         apt-get -o Acquire::Retries=3 install -y --no-install-recommends linux-image-amd64 initramfs-tools busybox kmod iproute2 ca-certificates curl sudo python3 binutils \
-            caja openbox xvfb xauth xdotool wmctrl xdg-user-dirs dbus-x11 gvfs-daemons scrot tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+            caja openbox xvfb xauth xdotool x11-utils wmctrl xdg-user-dirs dbus-x11 gvfs-daemons scrot tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
         useradd --create-home --shell /bin/bash reader
         printf "reader ALL=(ALL) NOPASSWD: ALL\n" >/etc/sudoers.d/reader
         chmod 440 /etc/sudoers.d/reader
@@ -143,6 +143,9 @@ PY
     wmctrl -lG >proof/windows.txt
     xdotool getwindowgeometry --shell "$window" >proof/window-geometry.txt
     xdotool getdisplaygeometry >proof/display-size.txt
+    xwininfo -id "$window" >proof/client-geometry.txt
+    xprop -id "$window" _NET_FRAME_EXTENTS >proof/frame-extents.txt
+    xwininfo -root -tree >proof/window-tree.txt
     screenshot_text() {
         scrot -o "$1.png"
         tesseract "$1.png" "$1" 2>/dev/null
