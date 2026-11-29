@@ -160,28 +160,41 @@ PY
     wait_text proof/library 'Board library|Boards and devices'
     xdotool key ctrl+k
     xdotool type --clearmodifiers --delay 70 'Teensy 4.1'
-    wait_text proof/search 'Teensy'
+    wait_text proof/search 'matching listings|exact models first'
     xdotool key Return
-    wait_text proof/board 'PJRC|Pinout|board details'
+    wait_text proof/board 'reference sheets|add to breadboard|save board'
     grep -Eiq 'Teensy' proof/board.txt
-    python3 - <<'PY' >proof/renderer-sandbox.txt
-import os, pathlib
+    # A non-dumpable Chromium process can present root ownership for /proc/PID.
+    # Read the guest kernel credentials for descendants of the active application window.
+    sudo python3 - "$(xdotool getwindowpid "$window")" <<'PY' | tee proof/renderer-sandbox.txt
+import pathlib, sys
+main = int(sys.argv[1])
+processes = {}
 for proc in pathlib.Path("/proc").glob("[0-9]*"):
     try:
-        if proc.stat().st_uid != os.getuid():
-            continue
-        args = (proc / "cmdline").read_bytes().split(b"\0")
-        if b"--type=renderer" not in args or not any(b"black-wire" in arg.lower() for arg in args):
-            continue
-        assert b"--no-sandbox" not in args
-        status = (proc / "status").read_text().splitlines()
-        assert any(s.split() == ["Seccomp:", "2"] for s in status)
-        print("Non-root renderer", proc.name, "Seccomp filter mode 2")
-        break
+        fields = dict(line.split(":", 1) for line in (proc / "status").read_text().splitlines())
+        args = (proc / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").split()
+        processes[int(proc.name)] = (fields, args)
     except (FileNotFoundError, ProcessLookupError, PermissionError):
         continue
-else:
-    raise SystemExit("No running sandboxed Black Wire renderer was observed")
+assert main in processes and "black-wire" in " ".join(processes[main][1]).lower()
+family = {main}
+while True:
+    children = {pid for pid, (fields, _) in processes.items() if int(fields["PPid"]) in family}
+    if children <= family:
+        break
+    family.update(children)
+renderers = []
+for pid in sorted(family):
+    fields, args = processes[pid]
+    kind = next((arg[7:] for arg in args if arg.startswith("--type=")), "main/helper")
+    uids = fields["Uid"].split()
+    print(pid, fields["Name"].strip(), kind, "uids", "/".join(uids), "seccomp", fields["Seccomp"].strip())
+    assert "--no-sandbox" not in args
+    if kind == "renderer":
+        assert all(int(uid) > 0 for uid in uids) and fields["Seccomp"].strip() == "2"
+        renderers.append(pid)
+assert renderers, "No Black Wire renderer found among the active window's descendants"
 PY
     # Match a physically bundled preview to the installed board catalog and its build index.
     python3 - <<'PY' | tee proof/bundled-asset.txt
