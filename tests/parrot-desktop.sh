@@ -10,7 +10,7 @@ vm() {
     local container
     container=$(docker create --platform linux/amd64 --env DEBIAN_FRONTEND=noninteractive --entrypoint /bin/bash "$image" -ec '
         apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
-        apt-get -o Acquire::Retries=3 install -y --no-install-recommends linux-image-amd64 initramfs-tools busybox kmod iproute2 ca-certificates curl sudo python3 \
+        apt-get -o Acquire::Retries=3 install -y --no-install-recommends linux-image-amd64 initramfs-tools busybox kmod iproute2 ca-certificates curl sudo python3 binutils \
             caja openbox xvfb xauth xdotool wmctrl xdg-user-dirs dbus-x11 gvfs-daemons scrot tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
         useradd --create-home --shell /bin/bash reader
         printf "reader ALL=(ALL) NOPASSWD: ALL\n" >/etc/sudoers.d/reader
@@ -35,9 +35,12 @@ vm() {
     sudo mkfs.ext4 -qF -d "$work/root" "$work/parrot.img"
     local -a launch=(qemu-system-x86_64 -accel tcg,thread=multi -cpu max)
     if [[ -c /dev/kvm ]]; then
-        # Keep the runner's UID and use the existing KVM device group for this process.
-        launch=(sudo -u "$(id -un)" -g "$(stat -c %G /dev/kvm)" qemu-system-x86_64 -accel kvm -cpu host)
+        # Hosted runner sudoers permits root. Drop to the runner UID before executing QEMU.
+        launch=(sudo -n setpriv --reuid="$(id -u)" --regid="$(id -g)" --groups="$(stat -c %g /dev/kvm)"
+                --no-new-privs --inh-caps=-all --ambient-caps=-all --bounding-set=-all
+                qemu-system-x86_64 -accel kvm -cpu host)
     fi
+    echo "Booting the Parrot guest"
     timeout 25m "${launch[@]}" -m 3072 -smp 2 -no-reboot -display none -monitor none \
         -kernel "$work/vmlinuz" -initrd "$work/initrd" \
         -append 'root=/dev/vda rw console=ttyS0 init=/opt/blackwire-qa/check panic=10' \
@@ -79,16 +82,22 @@ guest_init() {
     install -d -m700 -o reader -g reader "/run/user/$uid" /home/reader/proof
     local status=0
     runuser -u reader -- env HOME=/home/reader XDG_RUNTIME_DIR="/run/user/$uid" XDG_CURRENT_DESKTOP=MATE LANG=C.UTF-8 \
-        dbus-run-session -- xvfb-run -a --server-args='-screen 0 1024x600x24 -nolisten tcp' \
-        /opt/blackwire-qa/check desktop || status=$?
-    cp -a /home/reader/proof/. /mnt/results/
-    if [[ $status == 0 ]]; then printf 'PASS\n' >/mnt/results/desktop-result.txt; fi
+        xvfb-run -a --server-args='-screen 0 1024x600x24 -nolisten tcp' \
+        dbus-run-session -- /opt/blackwire-qa/check desktop || status=$?
+    cp -R /home/reader/proof/. /mnt/results/
+    if [[ $status == 0 ]]; then
+        printf 'PASS\n' >/mnt/results/desktop-result.txt
+    else
+        printf 'FAIL (desktop session exit %s)\n' "$status" >/mnt/results/desktop-result.txt
+    fi
     return "$status"
 }
 
 desktop() {
     [[ $(id -u) != 0 ]]
     cd "$HOME"
+    set -x
+    trap 'scrot -o "$HOME/proof/final-screen.png" || true; wmctrl -lG >"$HOME/proof/windows.txt" || true' EXIT
     mkdir -p Desktop .config
     printf 'XDG_DESKTOP_DIR="$HOME/Desktop"\n' >.config/user-dirs.dirs
     openbox >proof/openbox.log 2>&1 &
@@ -97,18 +106,39 @@ desktop() {
     cp /opt/blackwire-qa/readme-command proof/readme-command.txt
     bash /opt/blackwire-qa/readme-command 2>&1 | tee proof/installer.log
     [[ $(dpkg-query -W -f='${Version}' black-wire-technical-reference-guide) == "$version" ]]
+    python3 - <<'PY' | tee proof/runtime-dependencies.txt
+import pathlib, subprocess
+package = "black-wire-technical-reference-guide"
+entries = subprocess.check_output(["dpkg-query", "-L", package], text=True).splitlines()
+binary = pathlib.Path(next(p for p in entries if p.startswith("/opt/") and p.endswith("/" + package)))
+missing = set()
+for file in sorted(binary.parent.iterdir()):
+    if not file.is_file():
+        continue
+    with file.open("rb") as stream:
+        if stream.read(4) != b"\x7fELF":
+            continue
+    print("\n", file)
+    dynamic = subprocess.check_output(["readelf", "--dynamic", file], text=True)
+    print("\n".join(line.strip() for line in dynamic.splitlines() if "(NEEDED)" in line))
+    resolved = subprocess.run(["ldd", file], capture_output=True, text=True)
+    print(resolved.stdout + resolved.stderr)
+    missing.update(line.split()[0] for line in resolved.stdout.splitlines() if "=> not found" in line)
+print("Missing runtime libraries:", ", ".join(sorted(missing)) if missing else "none")
+if missing:
+    raise SystemExit(1)
+PY
     desktop_dir=$(xdg-user-dir DESKTOP)
     launcher="$desktop_dir/black-wire-technical-reference-guide.desktop"
     test -x "$launcher"
     gio info -a 'metadata::*' "$launcher" >proof/launcher-metadata.txt
     # Caja's folder view activates the desktop entry through the graphical shell.
-    caja --no-desktop --browser "$desktop_dir" >proof/caja.log 2>&1 &
+    caja --no-desktop --browser --select "$launcher" >proof/caja.log 2>&1 &
     window=$(timeout 30 xdotool search --sync --onlyvisible --class caja | head -1)
     xdotool windowactivate --sync "$window"
-    [[ $(find "$desktop_dir" -maxdepth 1 -type f | wc -l) == 1 ]]
-    xdotool key ctrl+a Return
-    trap 'scrot -o "$HOME/proof/final-screen.png" || true; wmctrl -lG >"$HOME/proof/windows.txt" || true' EXIT
-    window=$(timeout 90 xdotool search --sync --onlyvisible --name '^Black Wire Technical Reference Guide$' | head -1)
+    # Parrot's default desktop also contains README.license. Activate only the selected launcher.
+    xdotool key Return
+    window=$(timeout 90 xdotool search --sync --onlyvisible --name "^(The )?Black Wire (Maker's )?Technical Reference Guide$" | head -1)
     xdotool windowactivate --sync "$window"
     wmctrl -lG >proof/windows.txt
     xdotool getwindowgeometry --shell "$window" >proof/window-geometry.txt
