@@ -31,12 +31,15 @@ function installIPC(){
 }
 async function createWindow(){
  const {width,height}=screen.getPrimaryDisplay().workAreaSize;
+ const compact=width<1440 || height<960;
  window=new BrowserWindow({
   width:Math.min(1440,width),height:Math.min(960,height),
-  minWidth:Math.min(860,width),minHeight:Math.min(620,height),
+  ...(compact ? {} : {minWidth:860,minHeight:620}),
   title:'Black Wire Technical Reference Guide',backgroundColor:'#0a0808',icon:path.join(appRoot,'dist/brand/black-wire.png'),show:false,
   webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}
  });
+ // The desktop knows how much room its panels and window decorations need.
+ if(compact)window.maximize();
  window.webContents.setWindowOpenHandler(({url})=>{const u=externalURL(url);if(u)shell.openExternal(u);return {action:'deny'};});
  window.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('blackwire://app/')){e.preventDefault();const u=externalURL(url);if(u)shell.openExternal(u);}});
  window.webContents.on('will-attach-webview',e=>e.preventDefault());

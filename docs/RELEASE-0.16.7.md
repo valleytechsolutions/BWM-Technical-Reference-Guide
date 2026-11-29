@@ -6,6 +6,6 @@ Parrot OS users on amd64 can install the latest desktop release with one termina
 
 The DEB declares the audio and graphics libraries Electron loads at startup. APT installs them on systems that do not already have them.
 
-Windows Setup creates the desktop and Start menu shortcuts. Rerunning Setup restores a missing desktop shortcut. On compact displays, the application sizes its initial window and minimum dimensions to the available work area.
+Windows Setup creates the desktop and Start menu shortcuts. Rerunning Setup restores a missing desktop shortcut. On compact displays, the app opens maximized so the desktop can reserve space for its panels and window frame. You can restore and resize the window.
 
 This package includes the November 26 Tindie pinout collection. Existing bookmarks and downloaded references carry forward. [Collection details](RELEASE-0.16.6.md) · [GitHub release and checksums](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/tag/v0.16.7)

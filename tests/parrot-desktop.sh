@@ -214,10 +214,21 @@ assert hashlib.sha256((seed / preview["path"]).read_bytes()).hexdigest() == prev
 print(board["name"], index["snapshot"], preview["path"], preview["sha256"])
 PY
     [[ $(cat proof/display-size.txt) == "1024 600" ]]
-    local width height
-    width=$(sed -n 's/^WIDTH=//p' proof/window-geometry.txt)
-    height=$(sed -n 's/^HEIGHT=//p' proof/window-geometry.txt)
-    ((width > 0 && height > 0 && width <= 1024 && height <= 600))
+    python3 - <<'PY' | tee proof/frame-bounds.txt
+import pathlib, re
+proof = pathlib.Path("proof")
+geometry = (proof / "client-geometry.txt").read_text()
+def metric(label):
+    return int(re.search(r"^\s*" + label + r":\s*(-?\d+)", geometry, re.M)[1])
+frame = (proof / "frame-extents.txt").read_text().split("=", 1)[1]
+left, right, top, bottom = map(int, frame.split(","))
+x, y = metric("Absolute upper-left X"), metric("Absolute upper-left Y")
+width, height = metric("Width"), metric("Height")
+screen_w, screen_h = map(int, (proof / "display-size.txt").read_text().split())
+x1, y1, x2, y2 = x - left, y - top, x + width + right, y + height + bottom
+print(f"Window frame ({x1},{y1}) to ({x2},{y2}) on {screen_w}x{screen_h}")
+assert 0 <= x1 < x2 <= screen_w and 0 <= y1 < y2 <= screen_h, "Window frame exceeds the display"
+PY
 }
 
 case "${1:-init}" in
