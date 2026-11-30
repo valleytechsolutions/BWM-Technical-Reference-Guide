@@ -21,9 +21,13 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.8/Black-Wire-0.16.8-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.9/Black-Wire-0.16.9-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## Wireless-Tag reference diagrams / 0.16.9
+
+Collection 2026.11.5 adds 109 listings and expands 2 existing listings. The Wireless-Tag register links 78 distinct physical pinout drawings and 28 supporting references across 62 board or device listings and 49 maker parts. [Open the model and revision register](https://github.com/valleytechsolutions/black-wire-pinouts/blob/v2026.11.5/docs/EXPANSION-2026.11.5.md) · [Find the matching connector drawing](https://valleytech-black-wire-guide.pages.dev/wiki/wireless-tag-board-and-module-references/)
 
 ## November 29 board and module pinouts / 0.16.8
 
