@@ -7,7 +7,7 @@ export const articles = [
    "sections": [
      {
        "heading": "Find the model and source",
-       "text": "Collection 2026.11.5 adds 109 listings and expands 2 existing listings. The Wireless-Tag register links 78 distinct physical pinout drawings and 28 supporting references across 62 board or device listings and 49 maker parts. The new source drawings open at the manufacturer. Use an internet connection to follow them from the desktop app.",
+       "text": "Collection 2026.11.5 adds 114 listings and expands 2 existing listings. The Wireless-Tag register links 83 distinct original files with physical pinouts and 28 supporting reference files across 62 board or device listings and 54 maker parts. The new source drawings open at the manufacturer. Use an internet connection to follow them from the desktop app.",
        "links": [
          [
            "Wireless-Tag register and original sources",
@@ -58,6 +58,20 @@ export const articles = [
          [
            "WT01P461-S1 module",
            "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=wireless-tag-wt01p461-s1"
+         ]
+       ]
+     },
+     {
+       "heading": "Identify the 7-inch LCD flex tail",
+       "text": "The ZX7D00G1060RH024-A and ZX7D00G1060RH001-A each have a manufacturer PDF under their exact part number. Both PDFs reproduce the same drawing and 50-contact signal table. Check the panel marking and the contact orientation in Figure 1. The signal table starts on PDF page 6.",
+       "links": [
+         [
+           "ZX7D00G1060RH024-A",
+           "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=wireless-tag-zx7d00g1060rh024-a"
+         ],
+         [
+           "ZX7D00G1060RH001-A",
+           "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=wireless-tag-zx7d00g1060rh001-a"
          ]
        ]
      }

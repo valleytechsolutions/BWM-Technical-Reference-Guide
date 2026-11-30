@@ -27,7 +27,7 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 ## Wireless-Tag reference diagrams / 0.16.9
 
-Collection 2026.11.5 adds 109 listings and expands 2 existing listings. The Wireless-Tag register links 78 distinct physical pinout drawings and 28 supporting references across 62 board or device listings and 49 maker parts. [Open the model and revision register](https://github.com/valleytechsolutions/black-wire-pinouts/blob/v2026.11.5/docs/EXPANSION-2026.11.5.md) · [Find the matching connector drawing](https://valleytech-black-wire-guide.pages.dev/wiki/wireless-tag-board-and-module-references/)
+Collection 2026.11.5 adds 114 listings and expands 2 existing listings. The Wireless-Tag register links 83 distinct original files with physical pinouts and 28 supporting reference files across 62 board or device listings and 54 maker parts. [Open the model and revision register](https://github.com/valleytechsolutions/black-wire-pinouts/blob/v2026.11.5/docs/EXPANSION-2026.11.5.md) · [Find the matching connector drawing](https://valleytech-black-wire-guide.pages.dev/wiki/wireless-tag-board-and-module-references/)
 
 ## November 29 board and module pinouts / 0.16.8
 

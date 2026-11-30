@@ -36,7 +36,12 @@ test('pin lists are split out of the first-load catalog and leave a pin count be
 test('first-load catalogs omit ingestion metadata while retaining source credits and the full library', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bw-provenance-')), file = name => path.join(dir, name);
   const asset = {id: 'original', file: 'media/original.webp', hash: 'source-hash', sources: ['https://example.com/board'], url: 'https://example.com/pinout.webp', rights: 'Original creator retains rights', review: 'Revision review pending', notes: 'Match this PCB revision', originals: ['Manufacturer pinout'], provenance: {kind: 'user-supplied-original', sourceSha256: 'source-hash', reviewed: '2026-11-07'}};
-  const full = catalog({boards: [{id: 'b', assets: [asset]}], makerParts: [{id: 'm', assets: [asset]}]});
+  const fields = {
+    assets: [asset], searchText: 'Older model alias',
+    pinoutCoverage: {status: 'partial', scope: 'Expansion header only', missing: ['Baseboard connector']},
+    documentationCoverage: {visualCount: 1, boardDatasheets: 0, missing: ['Board datasheet']},
+  };
+  const full = catalog({boards: [{id: 'b', ...fields}], makerParts: [{id: 'm', ...fields}]});
   const original = JSON.stringify(full);
   try {
     await fs.writeFile(file('source.json'), JSON.stringify(source));
@@ -44,8 +49,12 @@ test('first-load catalogs omit ingestion metadata while retaining source credits
     await prepareCatalog({library: file('library.json'), target: file('public.json'), sourceFile: file('source.json')});
     const lean = JSON.parse(await fs.readFile(file('public.json'), 'utf8'));
     const {provenance, ...visible} = asset;
-    assert.deepEqual(lean.boards[0].assets[0], visible);
-    assert.deepEqual(lean.makerParts[0].assets[0], visible);
+    for (const record of [lean.boards[0], lean.makerParts[0]]) {
+      assert.deepEqual(record.assets[0], visible);
+      assert.deepEqual(record.pinoutCoverage, {status: 'partial', scope: 'Expansion header only'});
+      assert.deepEqual(record.documentationCoverage, {visualCount: 1, boardDatasheets: 0});
+      assert.equal(record.searchText, fields.searchText);
+    }
     assert.equal(await fs.readFile(file('library.json'), 'utf8'), original);
     assert.equal(JSON.stringify(full), original);
     assert.deepEqual(JSON.parse(original).boards[0].assets[0].provenance, provenance);
