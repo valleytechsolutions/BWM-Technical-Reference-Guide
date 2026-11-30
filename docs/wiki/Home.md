@@ -5,6 +5,7 @@ Board pinouts, manufacturer source files and power data. Every reference keeps i
 [Open the guide](https://valleytech-black-wire-guide.pages.dev/) · [Public reference wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)
 
 - [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.
+- [November 29 board and module pinouts](november-29-board-and-module-pinouts.md) — First Edition / 2026 · Digital collection 2026.11.4 · 21 new listings and 24 physical diagrams
 - [Tindie board and carrier pinouts](tindie-pinouts-november-2026.md) — First Edition / 2026 · Digital collection 2026.11.3 · 24 physical pinout references across 22 listings
 - [November 25 GPIO pinouts and revised boards](november-25-gpio-pinouts.md) — First Edition / 2026 • Collection 2026.11.2 • App 0.16.5
 - [November 3: new pinouts, sensors and hardware documentation](november-3-hardware-update.md) — Collection 2026.11.1 adds 15 listings, updates three existing listings and saves 33 references, including nine physical pinout images. Includes the November 7 Cerberus addition.

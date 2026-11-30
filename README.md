@@ -21,9 +21,13 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.7/Black-Wire-0.16.7-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.8/Black-Wire-0.16.8-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## November 29 board and module pinouts / 0.16.8
+
+Collection **2026.11.4** adds 12 boards and 9 maker modules with **24 physical pinout diagrams** from six manufacturers. The three Wireless-Tag WT9932 TINY header maps are available offline. The other 21 drawings open at their publishers. The guide covers the two WeAct STM32G473 board shapes, the M5Stack Unit EncoderMotor Driver’s front and rear connector views, and the exact Adafruit breakout revisions. [Model and revision guide](docs/wiki/november-29-board-and-module-pinouts.md) · [Desktop release notes](docs/RELEASE-0.16.8.md)
 
 ## November 26 Tindie pinouts / 0.16.6
 
