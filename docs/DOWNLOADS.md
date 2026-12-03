@@ -16,7 +16,7 @@ To check your laptop's architecture, run `dpkg --print-architecture`. The deskto
 
 ## Windows x64
 
-Run [Black-Wire-0.16.10-windows-x64-setup.exe](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.10/Black-Wire-0.16.10-windows-x64-setup.exe). Setup creates **Black Wire Technical Reference Guide** on the desktop and in the Start menu. To restore a missing desktop shortcut, rerun Setup. Windows 10/11 x64 is the intended platform. Release notes list the native test environments.
+Run [Black-Wire-0.16.11-windows-x64-setup.exe](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.11/Black-Wire-0.16.11-windows-x64-setup.exe). Setup creates **Black Wire Technical Reference Guide** on the desktop and in the Start menu. To restore a missing desktop shortcut, rerun Setup. Windows 10/11 x64 is the intended platform. Release notes list the native test environments.
 
 An installation for all users can request administrator approval during setup and future updates. Use your normal Windows account and your organization's installation policy.
 
@@ -29,7 +29,7 @@ Users of 0.13 or earlier must install this version once to gain the updater. Set
 **Ubuntu/Debian desktop: prefer the DEB.** Open it with your package manager, or run:
 
 ```sh
-sudo apt install ./Black-Wire-0.16.10-linux-amd64.deb
+sudo apt install ./Black-Wire-0.16.11-linux-amd64.deb
 ```
 
 The package installs dependencies and an application-menu entry. In-app updates use the system package manager and may request administrator authentication through PolicyKit. A desktop PolicyKit authentication agent is required unless the account has passwordless sudo. Do not run the app as root.
@@ -59,7 +59,7 @@ This normal release's Windows package is **unsigned**. A normal GitHub release d
 Compare the download to SHA256SUMS.txt from the same release:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Black-Wire-0.16.10-windows-x64-setup.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Black-Wire-0.16.11-windows-x64-setup.exe'
 ```
 
 ```sh
@@ -68,4 +68,4 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 Update files have checksum verification; references are verified against the app's pinned SHA-256 index. Checksums do not substitute for publisher signing. macOS source remains available, but **no newly validated macOS installer is included**. Earlier releases remain unchanged.
 
-[Release notes](RELEASE-0.16.10.md) · [Build instructions](BUILDING.md) · [Updater supported targets](https://www.electron.build/v26/docs/features/auto-update/)
+[Release notes](RELEASE-0.16.11.md) · [Build instructions](BUILDING.md) · [Updater supported targets](https://www.electron.build/v26/docs/features/auto-update/)

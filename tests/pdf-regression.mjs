@@ -21,6 +21,12 @@ try{
   await page.locator('.asset-item').filter({has:page.locator('b',{hasText:a.label})}).first().click();
   await expect(page.locator('canvas[data-rendered=true]')).toBeVisible({timeout:30000});
  }
+ const citedBoard=catalog.boards.find(b=>b.assets.some(a=>a.extension==='pdf'&&a.pdfPage>1));
+ const cited=citedBoard.assets.find(a=>a.extension==='pdf'&&a.pdfPage>1);
+ await openPDF(cited.file);
+ await expect(page.getByRole('spinbutton',{name:'PDF page number'})).toHaveValue(String(cited.pdfPage));
+ await page.getByRole('button',{name:'Previous page'}).click();
+ await expect(page.getByRole('spinbutton',{name:'PDF page number'})).toHaveValue(String(cited.pdfPage-1));
  const rotated='media/a78ee2f448e2394780b52278bf0d08482105556a662e4b74f26f067fd24b671e.pdf';
  await openPDF(rotated);
  expect(await page.locator('canvas').evaluate(c=>c.width>c.height)).toBe(true);

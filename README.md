@@ -21,9 +21,13 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.10/Black-Wire-0.16.10-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.11/Black-Wire-0.16.11-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## Recovered manufacturer pinouts / 0.16.11
+
+43 new listings and 58 updated listings have references from 31 maker brands. The update includes 99 distinct physical pinout drawings. There are 15 original files available through the offline library. Additional references open at the manufacturer or its documentation host. Bundled PDF references with a page number open at the diagram. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/recovered-manufacturer-pinouts/).
 
 ## December GPIO references / 0.16.10
 
