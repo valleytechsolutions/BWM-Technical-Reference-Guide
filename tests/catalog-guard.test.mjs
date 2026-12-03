@@ -37,8 +37,8 @@ test('first-load catalogs omit ingestion metadata while retaining source credits
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bw-provenance-')), file = name => path.join(dir, name);
   const asset = {id: 'original', file: 'media/original.webp', hash: 'source-hash', sources: ['https://example.com/board'], url: 'https://example.com/pinout.webp', rights: 'Original creator retains rights', review: 'Revision review pending', notes: 'Match this PCB revision', originals: ['Manufacturer pinout'], provenance: {kind: 'user-supplied-original', sourceSha256: 'source-hash', reviewed: '2026-11-07'}};
   const fields = {
-    assets: [asset], searchText: 'Older model alias',
-    pinoutCoverage: {status: 'partial', scope: 'Expansion header only', missing: ['Baseboard connector']},
+    assets: [{...asset, collected: '2026-11-07'}], searchText: 'Older model alias',
+    pinoutCoverage: {status: 'partial', scope: 'Expansion header only', functionTableCount: 0, functionSheetCount: 1, completeDeviceApproved: false, missing: ['Baseboard connector']},
     documentationCoverage: {visualCount: 1, boardDatasheets: 0, missing: ['Board datasheet']},
   };
   const full = catalog({boards: [{id: 'b', ...fields}], makerParts: [{id: 'm', ...fields}]});
