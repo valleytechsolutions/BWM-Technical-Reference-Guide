@@ -85,14 +85,22 @@ try{
   await expect(measurement).toHaveCount(0);await expect(frame.locator('.measurement-list')).toContainText('Automated sandbox test '+method);
  }
  await page.goto(url);await page.setViewportSize({width:390,height:844});await expect(page.getByRole('heading',{name:/Board library/})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.goto(url+'?board='+encodeURIComponent(pdfBoard.id));
- const mobileDialog=page.getByRole('dialog');await expect(mobileDialog).toBeVisible();
- const titleBox=await mobileDialog.getByRole('heading',{level:2}).boundingBox();
- const addBox=await mobileDialog.getByRole('button',{name:'Add to breadboard',exact:true}).boundingBox();
- const closeBox=await mobileDialog.getByRole('button',{name:'Close board',exact:true}).boundingBox();
- expect(addBox.y).toBeGreaterThanOrEqual(titleBox.y+titleBox.height);
- expect(closeBox.x).toBeGreaterThanOrEqual(0);expect(closeBox.x+closeBox.width).toBeLessThanOrEqual(390);
- await mobileDialog.getByRole('button',{name:'Close board',exact:true}).click();await expect(mobileDialog).toHaveCount(0);
+ const linkedBoard=catalog.boards.find(b=>!b.assets.length && b.documentation?.resources?.some(r=>r.physicalPinout));
+ expect(linkedBoard).toBeDefined();
+ for(const board of [pdfBoard,linkedBoard]){
+  await page.goto(url+'?board='+encodeURIComponent(board.id));
+  const mobileDialog=page.getByRole('dialog');
+  const title=mobileDialog.getByRole('heading',{level:2,name:board.name,exact:true});
+  await expect(title).toBeVisible();
+  const titleBox=await title.boundingBox();
+  const addBox=await mobileDialog.getByRole('button',{name:'Add to breadboard',exact:true}).boundingBox();
+  const close=mobileDialog.getByRole('button',{name:'Close board',exact:true});
+  const closeBox=await close.boundingBox();
+  expect(titleBox.width).toBeGreaterThan((await mobileDialog.boundingBox()).width/2);
+  expect(addBox.y).toBeGreaterThanOrEqual(titleBox.y+titleBox.height);
+  expect(closeBox.x).toBeGreaterThanOrEqual(0);expect(closeBox.x+closeBox.width).toBeLessThanOrEqual(390);
+  await close.click();await expect(mobileDialog).toHaveCount(0);
+ }
  expect(errors).toEqual([]);expect(failed).toEqual([]);
  const report={passed:true,base,initialDecodedBytes:initialBytes,references:catalog.stats.referenceEntries,checks:['subpath assets','on-demand originals','dash search','image rendering','original download','browser bookmarks','direct board links','PDF pages','power desk','sandboxed embed','sandboxed PDF page jump by click and Enter','sandboxed measurement validation and saving','mobile layout','production CSP']};
  await fs.writeFile('data/qa/web/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
