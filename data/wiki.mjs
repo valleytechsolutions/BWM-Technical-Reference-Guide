@@ -1,6 +1,150 @@
 // Original guide text. Evidence links supplement model-specific references.
 export const articles = [
  {
+  "slug": "december-gpio-references",
+  "title": "December GPIO references",
+  "description": "First Edition / 2026 · Digital collection 2026.12.1",
+  "sections": [
+    {
+      "heading": "Choosing the matching diagram",
+      "text": "The December 3 scan added 17 listings and updated one existing listing. The entries include 16 distinct physical pinout drawings. 6 references are available offline and 12 open at their publishers. Check the revision printed on the PCB. On the ESP-VoCat magnetic connector, even the two UART GPIO numbers change between V1.0 and V1.2.",
+      "links": [
+        [
+          "Manufacturer sources and review notes",
+          "https://github.com/valleytechsolutions/black-wire-pinouts/blob/v2026.12.1/docs/EXPANSION-2026.12.1.md"
+        ]
+      ]
+    },
+    {
+      "heading": "DFRobot",
+      "links": [
+        [
+          "Gravity: SGP40 Air Quality Sensor / SEN0394",
+          "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=dfrobot-sen0394"
+        ],
+        [
+          "Gravity: PM2.5 Air Quality Sensor / SEN0460",
+          "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=dfrobot-sen0460"
+        ]
+      ]
+    },
+    {
+      "heading": "Espressif",
+      "links": [
+        [
+          "ESP-VoCat V1.0",
+          "https://valleytech-black-wire-guide.pages.dev/?board=espressif-esp-vocat-v1-0"
+        ],
+        [
+          "ESP-VoCat V1.2",
+          "https://valleytech-black-wire-guide.pages.dev/?board=espressif-esp-vocat-v1-2"
+        ]
+      ]
+    },
+    {
+      "heading": "LILYGO",
+      "links": [
+        [
+          "T-ETH Elite LoRa Shield",
+          "https://valleytech-black-wire-guide.pages.dev/?board=lilygo-t-eth-elite-lora-shield"
+        ],
+        [
+          "T-ETH Elite LTE Shield",
+          "https://valleytech-black-wire-guide.pages.dev/?board=lilygo-t-eth-elite-lte-shield"
+        ],
+        [
+          "T-ETH Elite Gateway Shield",
+          "https://valleytech-black-wire-guide.pages.dev/?board=lilygo-t-eth-elite-gateway-shield"
+        ]
+      ]
+    },
+    {
+      "heading": "Pimoroni",
+      "links": [
+        [
+          "Pimoroni Pico LiPo 2",
+          "https://valleytech-black-wire-guide.pages.dev/?board=pimoroni-pico-lipo-2"
+        ],
+        [
+          "Pimoroni Pico LiPo 2 XL W",
+          "https://valleytech-black-wire-guide.pages.dev/?board=pimoroni-pico-lipo-2-xl-w"
+        ]
+      ]
+    },
+    {
+      "heading": "RAKwireless",
+      "links": [
+        [
+          "RAK13003 WisBlock IO Expansion Module",
+          "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=rakwireless-rak13003-wisblock-io-expansion-module"
+        ]
+      ]
+    },
+    {
+      "heading": "Raspberry Pi",
+      "links": [
+        [
+          "Raspberry Pi Pico",
+          "https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-rp2040-pico"
+        ]
+      ]
+    },
+    {
+      "heading": "Seeed Studio",
+      "links": [
+        [
+          "XIAO Robot Board V1.0",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-xiao-robot-board-v1-0"
+        ]
+      ]
+    },
+    {
+      "heading": "SparkFun",
+      "links": [
+        [
+          "MicroMod nRF52840 Processor",
+          "https://valleytech-black-wire-guide.pages.dev/?board=sparkfun-micromod-nrf52840-processor"
+        ],
+        [
+          "Artemis Module – Engineering Version (WRL-15376)",
+          "https://valleytech-black-wire-guide.pages.dev/?board=sparkfun-artemis-module-wrl-15376"
+        ]
+      ]
+    },
+    {
+      "heading": "Waveshare",
+      "links": [
+        [
+          "ESP32-S3-RS485-RS232",
+          "https://valleytech-black-wire-guide.pages.dev/?board=waveshare-esp32-s3-rs485-rs232"
+        ]
+      ]
+    },
+    {
+      "heading": "WeAct Studio",
+      "links": [
+        [
+          "CH32L103Cx Development Board (CH32L103C8T6)",
+          "https://valleytech-black-wire-guide.pages.dev/?board=weact-studio-ch32l103c8t6-v1-1"
+        ]
+      ]
+    },
+    {
+      "heading": "Wemos",
+      "links": [
+        [
+          "LOLIN D32 Pro",
+          "https://valleytech-black-wire-guide.pages.dev/?board=wemos-d32-pro-v2-0-0"
+        ],
+        [
+          "W600-PICO",
+          "https://valleytech-black-wire-guide.pages.dev/?board=wemos-w600-pico-v1-0-0"
+        ]
+      ]
+    }
+  ]
+},
+ {
    "slug": "wireless-tag-board-and-module-references",
    "title": "Wireless-Tag board and module references",
    "description": "First Edition / 2026 · Digital collection 2026.11.5",
