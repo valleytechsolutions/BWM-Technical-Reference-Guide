@@ -5,6 +5,7 @@ Board pinouts, manufacturer source files and power data. Every reference keeps i
 [Open the guide](https://valleytech-black-wire-guide.pages.dev/) · [Public reference wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)
 
 - [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.
+- [December 7 board pinouts](december-7-board-pinouts.md) — First Edition / 2026 · Digital collection 2026.12.3
 - [Recovered manufacturer pinouts](recovered-manufacturer-pinouts.md) — First Edition / 2026 · Digital collection 2026.12.2
 - [December GPIO references](december-gpio-references.md) — First Edition / 2026 · Digital collection 2026.12.1
 - [Wireless-Tag board and module references](wireless-tag-board-and-module-references.md) — First Edition / 2026 · Digital collection 2026.11.5

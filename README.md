@@ -21,9 +21,13 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.11/Black-Wire-0.16.11-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.12/Black-Wire-0.16.12-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## December 7 board pinouts / 0.16.12
+
+21 new listings and 13 updated listings have references from 15 maker brands. The update includes 35 distinct physical pinout drawings. 30 references open at the original publisher or a documentation host. Six Seeed Studio drawings already in the offline library now identify the exposed pads on their matching XIAO display assemblies. The CoreP4X manual opens at its M5-Bus figure on PDF page 13. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/december-7-board-pinouts/).
 
 ## Recovered manufacturer pinouts / 0.16.11
 
