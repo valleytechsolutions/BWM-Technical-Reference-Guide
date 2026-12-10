@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hardwareLinks,documentationSummary,safeLibraryPath,availabilityLabel} from '../src/hardware-links.mjs';
+import {hardwareLinks,documentationSummary,safeLibraryPath,availabilityLabel,diagramLocator} from '../src/hardware-links.mjs';
 import {searchCatalog} from '../src/global-search.mjs';
 import {searchBoards} from '../src/domain.mjs';
+test('online diagram locators retain the recorded page and figure independently',()=>{
+ assert.equal(diagramLocator({pdfPage:13,figure:' M5-Bus bottom view '}),'PDF page 13 · M5-Bus bottom view');
+ assert.equal(diagramLocator({pdfPage:134}),'PDF page 134');
+ assert.equal(diagramLocator({pdfPage:0,figure:'J2 header'}),'J2 header');
+ for(const pdfPage of [undefined,-1,1.5,'13']) assert.equal(diagramLocator({pdfPage,figure:' '}),'');
+});
 test('Link availability never claims document or electrical validation',()=>{
  assert.match(availabilityLabel({status:'reachable',checked:'2026-09-26T00:00:00Z'}),/identity is a separate check.*2026-09-26/);
  assert.match(availabilityLabel({status:'deferred-host-errors'}),/^Not checked/);

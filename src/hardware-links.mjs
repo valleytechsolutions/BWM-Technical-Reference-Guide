@@ -20,6 +20,12 @@ export function hasOnlinePinout(record) {
  return onlineDiagrams(record).some(resource => resource.physicalPinout);
 }
 
+export function diagramLocator({pdfPage, figure}) {
+ const page = Number.isSafeInteger(pdfPage) && pdfPage > 0 ? 'PDF page ' + pdfPage : '';
+ const caption = typeof figure === 'string' ? figure.trim() : '';
+ return [page, caption].filter(Boolean).join(' · ');
+}
+
 // Resources are explicitly typed by the researcher. Neither a filename nor a
 // chip datasheet is evidence that the exact board has a datasheet.
 export function hardwareLinks(record){
