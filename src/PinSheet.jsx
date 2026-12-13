@@ -40,7 +40,7 @@ function PinSheetDialog({record, SourceLink, openFile, dismiss}) {
       <button type="button" className="icon-button" aria-label="Close pin sheet" onClick={dismiss}><X size={20}/></button>
     </header>
     <div className="gpio-controls">
-      <input type="search" aria-label="Filter pin sheet" placeholder="Find a label, wire color or function" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <input type="search" aria-label="Filter pin sheet" placeholder="Pin, color or function" value={query} onChange={e=>setQuery(e.target.value)}/>
       <button className="icon-button" type="button" aria-label="Smaller pin text" disabled={size<=1} onClick={()=>setSize(size-0.25)}><Minus size={17}/></button>
       <button className="icon-button" type="button" aria-label="Larger pin text" disabled={size>=2} onClick={()=>setSize(size+0.25)}><Plus size={17}/></button>
     </div>

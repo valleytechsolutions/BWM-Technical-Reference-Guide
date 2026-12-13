@@ -25,7 +25,8 @@ dialog.gpio-reader[open]{display:flex;flex-direction:column}
 .gpio-controls input::placeholder{color:#486070}
 .gpio-body{padding:4px 20px 28px;overflow:auto;overscroll-behavior:contain;min-height:0;overflow-wrap:anywhere}
 .gpio-body section{border-top:2px solid #aac6c7;padding-top:16px}
-.gpio-reader h3{font-size:1.1em}
+.gpio-reader>header h2{color:#fff}
+.gpio-reader .gpio-body section h3{font-size:1.1em;color:#172b3b}
 .gpio-body p,.gpio-source{color:#405462;font-size:14px;margin:8px 0 14px}
 .gpio-source{flex-wrap:wrap}
 .gpio-reader .text-link,.gpio-source a{color:#005c60;text-decoration:underline;white-space:normal;overflow-wrap:anywhere;font-weight:650}

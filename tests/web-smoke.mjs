@@ -101,6 +101,17 @@ try{
   expect(closeBox.x).toBeGreaterThanOrEqual(0);expect(closeBox.x+closeBox.width).toBeLessThanOrEqual(390);
   await close.click();await expect(mobileDialog).toHaveCount(0);
  }
+ const mapped=catalog.boards.find(b=>b.pinReferences?.some(r=>r.pins?.length));
+ expect(mapped).toBeDefined();
+ await page.goto(url+'?board='+encodeURIComponent(mapped.id));
+ await page.getByRole('button',{name:'Pin sheet',exact:true}).click();
+ const sheet=page.getByRole('dialog',{name:mapped.name+' pin sheet',exact:true});
+ await expect(sheet.getByRole('heading',{level:3}).first()).toHaveCSS('color','rgb(23, 43, 59)');
+ await expect(sheet.getByRole('heading',{level:2})).toHaveCSS('color','rgb(255, 255, 255)');
+ await sheet.getByRole('button',{name:'Larger pin text'}).click();
+ expect(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+ await sheet.getByRole('button',{name:'Close pin sheet'}).click();
+ await expect(sheet).toHaveCount(0);
  expect(errors).toEqual([]);expect(failed).toEqual([]);
  const report={passed:true,base,initialDecodedBytes:initialBytes,references:catalog.stats.referenceEntries,checks:['subpath assets','on-demand originals','dash search','image rendering','original download','browser bookmarks','direct board links','PDF pages','power desk','sandboxed embed','sandboxed PDF page jump by click and Enter','sandboxed measurement validation and saving','mobile layout','production CSP']};
  await fs.writeFile('data/qa/web/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
