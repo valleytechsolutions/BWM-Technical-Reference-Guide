@@ -1,8 +1,9 @@
 import React,{useState} from 'react';
+import PinSheet from './PinSheet.jsx';
 import {CircuitBoard,Search} from 'lucide-react';
 import {pinCoverage,coverageLabels} from './pin-coverage.mjs';
 export function CoverageBadge({record}){const c=pinCoverage(record);return <span className={'coverage-badge '+c.status}><CircuitBoard size={13}/>{coverageLabels[c.status]}</span>;}
-export function CoverageSummary({record}){const c=pinCoverage(record);return <div className={'coverage-summary '+c.status}><CoverageBadge record={record}/><p>{c.scope}</p></div>;}
+export function CoverageSummary({record,SourceLink,openFile}){const c=pinCoverage(record);return <div className={'coverage-summary '+c.status}><CoverageBadge record={record}/><p>{c.scope}</p><PinSheet record={record} SourceLink={SourceLink} openFile={openFile}/></div>;}
 export default function PinReference({record,SourceLink}){
  const [filter,setFilter]=useState('');const refs=record.pinReferences||[];
  if(!refs.length)return null;

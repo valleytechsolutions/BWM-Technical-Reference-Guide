@@ -1,4 +1,4 @@
-// The guide's first load fetches catalog.json; transcribed pin lists are only needed by the breadboard.
+// The guide loads transcriptions on demand for the pin sheet and breadboard.
 // Split them into pin-connectors.json (loaded on demand) and leave a small pinCount on each record so
 // the catalog can still say which boards arrive with pins.
 // Ingestion metadata, editorial counters and gap lists stay in library/catalog.json.
@@ -26,6 +26,9 @@ export function splitCatalog(catalog) {
   };
   const stripBoard = board => {
     const lean = strip(board);
+    // Keep the editorial status in the source catalog. The app uses the
+    // actual specification links, revision, and coverage fields.
+    delete lean.specificationStatus;
     if (lean.searchText && lean.searchText === generatedSearchText(lean)) {
       delete lean.searchText;
       lean.deriveSearchText = true;
