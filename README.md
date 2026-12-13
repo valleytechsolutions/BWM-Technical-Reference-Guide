@@ -21,9 +21,13 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.12/Black-Wire-0.16.12-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.13/Black-Wire-0.16.13-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## December 12 board pinouts / 0.16.13
+
+This update adds 172 listings across 10 brands and revises the REYAX RYLR998 entry. It includes 168 distinct physical pinout drawings and nine supporting connector references. The offline library gains 24 original files. Another 154 references open on publisher and documentation sites. Search for Photon 2, Muon or Tachyon to open a Particle drawing. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/december-12-board-pinouts/).
 
 ## December 7 board pinouts / 0.16.12
 
