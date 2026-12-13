@@ -3,6 +3,7 @@
 // the catalog can still say which boards arrive with pins.
 // Ingestion metadata, editorial counters and gap lists stay in library/catalog.json.
 // The viewer keeps the source links, credits, scope, coverage status, review notes and hash.
+import {generatedSearchText} from '../src/board-search-text.mjs';
 export const PIN_FILE = 'pin-connectors.json';
 export function splitCatalog(catalog) {
   const pins = {};
@@ -15,7 +16,7 @@ export function splitCatalog(catalog) {
       lean.pinoutCoverage = coverage;
     }
     if (record.documentationCoverage) {
-      const {missing, ...coverage} = record.documentationCoverage;
+      const {missing, websiteStatus, hardwareGuides, schematics, componentDatasheets, ...coverage} = record.documentationCoverage;
       lean.documentationCoverage = coverage;
     }
     if (!record.pinConnectors) return lean;
@@ -23,5 +24,13 @@ export function splitCatalog(catalog) {
     pins[record.id] = pinConnectors;
     return {...rest, pinCount: pinConnectors.connectors.reduce((n, c) => n + c.pins.length, 0)};
   };
-  return {catalog: {...catalog, ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(strip)} : {}), ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})}, pins};
+  const stripBoard = board => {
+    const lean = strip(board);
+    if (lean.searchText && lean.searchText === generatedSearchText(lean)) {
+      delete lean.searchText;
+      lean.deriveSearchText = true;
+    }
+    return lean;
+  };
+  return {catalog: {...catalog, ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}), ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})}, pins};
 }

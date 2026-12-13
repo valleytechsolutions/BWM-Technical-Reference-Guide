@@ -4,6 +4,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {catalogMismatches, prepareCatalog} from '../scripts/catalog-guard.mjs';
+import {splitCatalog} from '../scripts/catalog-split.mjs';
+import {boardSearchText} from '../src/board-search-text.mjs';
+import {searchBoards} from '../src/domain.mjs';
 
 const source = {snapshot: '2026.09.13', references: 3, makerRecords: 1, wiringGuides: 2, wiringDiagrams: 2};
 const catalog = (extra = {}) => ({editionInfo: {snapshot: '2026.09.13'}, stats: {referenceEntries: 3, makerRecords: 1, wiringGuides: 2, wiringDiagrams: 2}, makerParts: [{}], wiringGuides: [{}, {}], ...extra});
@@ -26,11 +29,32 @@ test('the build refreshes a stale public catalog from the imported library and s
   await fs.rm(dir, {recursive: true});
 });
 test('pin lists are split out of the first-load catalog and leave a pin count behind', async () => {
-  const {splitCatalog} = await import('../scripts/catalog-split.mjs');
   const pins = {review: 'ocr-checked', connectors: [{id: 'J1', pins: [{position: 1, label: 'GND'}, {position: 2, label: '3V3'}]}]};
   const {catalog: lean, pins: file} = splitCatalog({boards: [{id: 'a', pinConnectors: pins}, {id: 'b'}], makerParts: [{id: 'm', pinReferences: []}]});
   assert.deepEqual(lean.boards, [{id: 'a', pinCount: 2}, {id: 'b'}]); assert.deepEqual(file, {a: pins}); assert.deepEqual(lean.makerParts, [{id: 'm', pinReferences: []}]);
   assert.deepEqual(splitCatalog(lean).pins, {});
+});
+
+test('first load reconstructs only exact duplicate search strings and preserves unique aliases', () => {
+  const base = {
+    name: 'C5 Mini', brand: 'Example', family: 'ESP32', processor: 'ESP32-C5', aliases: ['Kit'],
+    assets: [{label: 'Headers', type: 'pinout image', aliases: ['V2'], originals: ['Header map.pdf']}],
+    searchText: 'C5 Mini Example ESP32 ESP32-C5 Kit Headers pinout image V2 Header map.pdf',
+    documentationCoverage: {visualCount: 1, hardwareGuides: 2, boardDatasheets: 1},
+  };
+  const boards = [{...base, id: 'a'}, {...base, id: 'b', searchText: base.searchText + ' TinyDev'}, {id: 'c'}];
+  const {catalog} = splitCatalog({boards});
+  assert.equal(catalog.boards[0].searchText, undefined);
+  assert.equal(catalog.boards[1].searchText, boards[1].searchText);
+  assert.deepEqual(catalog.boards.map(boardSearchText), boards.map(b => b.searchText));
+  assert.deepEqual(catalog.boards[0].documentationCoverage, {visualCount: 1, boardDatasheets: 1});
+  assert.equal(base.documentationCoverage.hardwareGuides, 2);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  const ids = (rows, query) => searchBoards(rows, {query}).map(b => b.id);
+  for (const query of ['ESP32–C5', 'kitheaders', 'header map', 'TinyDev']) {
+    assert.deepEqual(ids(catalog.boards, query), ids(boards, query));
+  }
+  assert.deepEqual(ids(catalog.boards, 'TinyDev'), ['b']);
 });
 
 test('first-load catalogs omit ingestion metadata while retaining source credits and the full library', async () => {

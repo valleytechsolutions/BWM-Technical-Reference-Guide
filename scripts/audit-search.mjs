@@ -3,8 +3,15 @@ import fs from 'node:fs/promises';
 import {searchBoards} from '../src/domain.mjs';
 import {searchMakerParts} from '../src/maker-search.mjs';
 import {searchWiringGuides} from '../src/wiring-guides.mjs';
-const catalog=JSON.parse(await fs.readFile(new URL('../library/catalog.json',import.meta.url),'utf8'));
+import {boardSearchText} from '../src/board-search-text.mjs';
+import {splitCatalog} from './catalog-split.mjs';
+const full=JSON.parse(await fs.readFile(new URL('../library/catalog.json',import.meta.url),'utf8'));
+const {catalog}=splitCatalog(full);
 const failures=[];
+for(const [i,board] of full.boards.entries()){
+  const lean=catalog.boards[i];
+  if(lean.id!==board.id||boardSearchText(lean)!==board.searchText)failures.push({kind:'search-text',id:board.id});
+}
 for(const [kind,records,search] of [['board',catalog.boards,searchBoards],['maker',catalog.makerParts||[],searchMakerParts]]){
  for(const record of records){
   for(const query of new Set([record.name,record.name.replace(/-/g,' '),record.name.replace(/-/g,'–')])){

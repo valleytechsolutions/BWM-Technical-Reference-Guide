@@ -1,4 +1,5 @@
 import {createSearchCache} from './search-cache.mjs';
+import {boardSearchText} from './board-search-text.mjs';
 import {hasBoardReference,onlineDiagrams,hasOnlinePinout} from './hardware-links.mjs';
 const cachedSearch=createSearchCache();
 // Collection intakes use both labels for saved source PDFs. Keep older
@@ -15,7 +16,7 @@ function searchIndex(board){
  const core=[board.name,board.brand,board.processor,board.architecture,board.family,board.device?.category,...(board.device?.tags||[])];
  const aliases=board.aliases||[];
  const references=(board.assets||[]).flatMap(a=>[a.label,a.type,...(a.aliases||[]),...(a.originals||[])]);
- const fields=[...core,...aliases,...references,...onlineDiagrams(board).map(d=>d.label),...(board.pinReferences||[]).flatMap(r=>r.pins.flatMap(p=>[p.label,p.purpose])),board.searchText].filter(Boolean);
+ const fields=[...core,...aliases,...references,...onlineDiagrams(board).map(d=>d.label),...(board.pinReferences||[]).flatMap(r=>r.pins.flatMap(p=>[p.label,p.purpose])),boardSearchText(board)].filter(Boolean);
  const index={name:normalize(board.name),aliases:aliases.map(normalize),core:core.map(normalize).join('\0'),fields:[...new Set(fields.map(normalize))].join('\0'),tokens:new Set(fields.flatMap(words)),identity:[board.name,board.processor].map(normalize).join('\0'),variants:new Set([board.name,board.processor].flatMap(espVariants))};
  indexCache.set(board,index);return index;
 }
