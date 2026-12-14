@@ -20,6 +20,24 @@ export function hasOnlinePinout(record) {
  return onlineDiagrams(record).some(resource => resource.physicalPinout);
 }
 
+// Some earlier imports kept the original search placeholder after a diagram
+// was reviewed. Derive only missing details, keeping specific revision warnings.
+export function boardReferenceSummary(record) {
+ const diagrams=onlineDiagrams(record);
+ const maps=diagrams.filter(d=>d.physicalPinout);
+ const revisions=[...new Set(diagrams.map(d=>d.revision?.trim()).filter(Boolean))];
+ let {revision,coverage}=record;
+ if((!revision || revision==='Not identified') && revisions.length){
+  revision=revisions.length===1 ? revisions[0] : 'Match the revision on each diagram to your hardware.';
+ }
+ if(coverage==='Pinout search pending' || (maps.length && coverage==='Board labels only; pinout needed')){
+  if(record.assets?.some(a=>a.type==='pinout image')) coverage='Open the saved pinout and check the connector orientation.';
+  else if(maps.length) coverage=(maps.length===1 && maps[0].label ? maps[0].label+'. ' : 'Physical pinout available online. ')+'Use only the contacts shown. Check other connectors separately.';
+  else if(diagrams.length) coverage='Supporting diagram available online. Physical pin order is still unconfirmed.';
+ }
+ return {revision,coverage};
+}
+
 export function diagramLocator({pdfPage, figure}) {
  const page = Number.isSafeInteger(pdfPage) && pdfPage > 0 ? 'PDF page ' + pdfPage : '';
  const caption = typeof figure === 'string' ? figure.trim() : '';

@@ -1,4 +1,4 @@
-import {referenceSourceURL,hasBoardReference,onlineDiagrams} from './hardware-links.mjs';
+import {referenceSourceURL,hasBoardReference,onlineDiagrams,boardReferenceSummary} from './hardware-links.mjs';
 import {AdapterTool,BatteryTool,BudgetTool,NumericField,PowerBasics} from './PowerTools.jsx';
 import HardwareLinks from './HardwareLinks.jsx';
 import MakersView from './MakersView.jsx';
@@ -128,7 +128,7 @@ function BoardCard({board:b,favorite,toggleFavorite,open}){
 function Empty({icon,title,text,action}){return <div className="empty-state">{icon}<h3>{title}</h3><p>{text}</p>{action}</div>;}
 
 function BoardDialog({board:input,profiles,favorite,toggleFavorite,close,onPower,notify,onAddToBreadboard}){
- const b={...input,assets:orderedAssets(input.assets)};
+ const b={...input,...boardReferenceSummary(input),assets:orderedAssets(input.assets)};
  const ref=useRef(null),stage=useRef(null),[assetId,setAssetId]=useState(b.assets[0]?.id),[zoom,setZoom]=useState(1),[rotation,setRotation]=useState(0),[imageError,setImageError]=useState(false),[details,setDetails]=useState(false);
  const a=b.assets.find(a=>a.id===assetId)||b.assets[0];const raster=['png','jpg','jpeg','webp','gif','svg'].includes(a?.extension)&&!a?.previewError;
  useEffect(()=>{ref.current.showModal();const d=ref.current;const cancel=e=>{e.preventDefault();close();};d.addEventListener('cancel',cancel);return()=>d.removeEventListener('cancel',cancel);},[]);

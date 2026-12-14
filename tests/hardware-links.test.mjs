@@ -1,8 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hardwareLinks,documentationSummary,safeLibraryPath,availabilityLabel,diagramLocator} from '../src/hardware-links.mjs';
+import {hardwareLinks,documentationSummary,safeLibraryPath,availabilityLabel,diagramLocator,boardReferenceSummary} from '../src/hardware-links.mjs';
 import {searchCatalog} from '../src/global-search.mjs';
 import {searchBoards} from '../src/domain.mjs';
+test('a scoped online map supersedes a search placeholder without implying complete coverage',()=>{
+ const map={kind:'connector-reference',url:'https://example.org/pads.png',physicalPinout:true,label:'Ethernet pad map',revision:'PCB revision unspecified'};
+ const record={revision:'Not identified',coverage:'Pinout search pending',documentation:{resources:[{...map,physicalPinout:false},map]}};
+ const result=boardReferenceSummary(record);
+ assert.equal(result.revision,map.revision);
+ assert.match(result.coverage,/Ethernet pad map.*only the contacts shown/);
+ assert.equal(record.coverage,'Pinout search pending');
+ assert.match(boardReferenceSummary({...record,documentation:{resources:[{...map,physicalPinout:false}]}}).coverage,/still unconfirmed/);
+ assert.equal(boardReferenceSummary({...record,documentation:{resources:[{...map,url:'invalid-url'}]}}).coverage,record.coverage);
+ assert.match(boardReferenceSummary({...record,documentation:{resources:[map,{...map,revision:'V2'}]}}).revision,/each diagram/);
+ const specific={revision:'V1 only',coverage:'No external power pins on J1.'};
+ assert.deepEqual(boardReferenceSummary({...record,...specific}),specific);
+});
 test('online diagram locators retain the recorded page and figure independently',()=>{
  assert.equal(diagramLocator({pdfPage:13,figure:' M5-Bus bottom view '}),'PDF page 13 · M5-Bus bottom view');
  assert.equal(diagramLocator({pdfPage:134}),'PDF page 134');
