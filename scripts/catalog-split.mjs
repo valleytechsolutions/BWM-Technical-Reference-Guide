@@ -4,6 +4,7 @@
 // Ingestion metadata, editorial counters and gap lists stay in library/catalog.json.
 // The viewer keeps the source links, credits, scope, coverage status, review notes and hash.
 import {generatedSearchText} from '../src/board-search-text.mjs';
+import {coverageScopes} from '../src/pin-coverage.mjs';
 export const PIN_FILE = 'pin-connectors.json';
 export function splitCatalog(catalog) {
   const pins = {};
@@ -13,6 +14,7 @@ export function splitCatalog(catalog) {
     if (assets) lean.assets = assets;
     if (record.pinoutCoverage) {
       const {missing, functionTableCount, functionSheetCount, completeDeviceApproved, ...coverage} = record.pinoutCoverage;
+      if (coverage.scope === coverageScopes[coverage.status]) delete coverage.scope;
       lean.pinoutCoverage = coverage;
     }
     if (record.documentationCoverage) {

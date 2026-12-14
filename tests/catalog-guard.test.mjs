@@ -5,6 +5,20 @@ import os from 'node:os';
 import path from 'node:path';
 import {catalogMismatches, prepareCatalog} from '../scripts/catalog-guard.mjs';
 import {splitCatalog} from '../scripts/catalog-split.mjs';
+import {coverageScopes,pinCoverage} from '../src/pin-coverage.mjs';
+
+test('compact coverage keeps custom connector warnings and restores standard scope exactly',()=>{
+  const examples=Object.entries(coverageScopes).map(([status,scope])=>({pinoutCoverage:{status,scope,physicalCount:1}}));
+  const unique={pinoutCoverage:{status:'linked-pinout',scope:'J1 only. Verify the revision.'}};
+  const input={boards:[...examples,unique],makerParts:[...examples,unique]};
+  const {catalog}=splitCatalog(input);
+  for(const group of ['boards','makerParts']){
+    assert.deepEqual(catalog[group].map(pinCoverage),input[group].map(r=>r.pinoutCoverage));
+    assert.equal(catalog[group][0].pinoutCoverage.scope,undefined);
+    assert.deepEqual(catalog[group].at(-1),unique);
+  }
+  assert.deepEqual(splitCatalog(catalog).catalog,catalog);
+});
 import {boardSearchText} from '../src/board-search-text.mjs';
 import {searchBoards} from '../src/domain.mjs';
 
