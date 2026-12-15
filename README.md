@@ -21,9 +21,15 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.18/Black-Wire-0.16.18-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.19/Black-Wire-0.16.19-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## Connector maps and board manuals / 0.16.19
+
+This update adds connector diagrams to 363 existing listings. The 336 distinct physical pinout drawings include 229 original Black Wire sheets available offline and 107 drawings or manual pages at manufacturer sites. Some boards and maker parts share the same drawing.
+
+Find 335 additional connector tables with 3,009 contact positions across the listings. The 18 new datasheet links cover Seeed Studio and Sipeed products. Manuals and schematics are listed separately. There are 1,433 listings awaiting a physical diagram and 3,641 awaiting a board or module datasheet. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/connector-maps-and-board-manuals/).
 
 ## C5 recovery and header maps / 0.16.18
 

@@ -1,27 +1,94 @@
 export const assetTextFields = Object.freeze(['rights', 'review', 'revision']);
 
+// The splitter and readers must agree on the dictionary fields. Keep identity,
+// search, file names, hashes, evidence and connector positions directly readable.
+export function visitReferenceText(record, visit) {
+  function link(item) {
+    if (!item || typeof item !== 'object') return;
+    for (const field of ['url', 'label', 'title', 'locator', 'review', 'revision',
+      'rights', 'rightsSource', 'description', 'sourcePage', 'originalUrl']) visit(item, field);
+  }
+  visit(record, 'notes');
+  visit(record, 'sources');
+  for (const source of record.sources || []) link(source);
+  for (const spec of record.specifications || []) link(spec);
+  for (const asset of record.assets || []) {
+    visit(asset, 'url');
+    visit(asset, 'sources');
+  }
+  if (record.documentation) {
+    visit(record.documentation, 'note');
+    link(record.documentation.website);
+    for (const resource of record.documentation.resources || []) link(resource);
+  }
+  for (const table of record.pinReferences || []) {
+    for (const field of ['scope', 'orientation', 'review']) visit(table, field);
+    link(table.source);
+    for (const pin of table.pins || []) {
+      visit(pin, 'notes');
+      visit(pin, 'purpose');
+    }
+  }
+}
+
+// A page-specific or custom thumbnail must never be inferred from this path.
+export function standardThumbnail(hash, maker) {
+  if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) return null;
+  return (maker ? 'maker-thumbs/' : 'thumbs/') + hash + '.webp';
+}
+
 // Expand the freshly parsed catalog once, before exposing any board to the UI.
 export function restoreAssetNotes(catalog) {
   const notes = catalog.sharedAssetNotes;
   const text = catalog.sharedAssetText;
-  function restore(asset, key, field, values, id) {
-    if (!Object.hasOwn(asset, key)) return;
-    const index = asset[key];
+  const references = catalog.sharedReferenceText;
+  function lookup(values, index, field, id) {
     if (!Array.isArray(values) || !Number.isInteger(index) || index < 0 || typeof values[index] !== 'string') {
       throw new Error('Missing source ' + (field === 'notes' ? 'note' : field) + ' for ' + id);
     }
-    asset[field] = values[index];
+    return values[index];
+  }
+  function restore(asset, key, field, values, id) {
+    if (!Object.hasOwn(asset, key)) return;
+    asset[field] = lookup(values, asset[key], field, id);
     delete asset[key];
   }
   for (const group of [catalog.boards, catalog.makerParts]) {
     for (const record of group || []) {
+      visitReferenceText(record, (item, field) => {
+        const key = field + 'Index';
+        if (!Object.hasOwn(item, key)) return;
+        const value = item[key];
+        if ((field === 'sources' || field === 'notes') && Array.isArray(value)) {
+          item[field] = value.map(v => typeof v === 'string' ? v : lookup(references, v, field, record.id));
+          delete item[key];
+        } else {
+          restore(item, key, field, references, record.id);
+        }
+      });
       for (const asset of record.assets || []) {
         restore(asset, 'noteIndex', 'notes', notes, record.id);
         for (const field of assetTextFields) restore(asset, field + 'Index', field, text, record.id);
+        if (asset.deriveThumb) {
+          const thumb = standardThumbnail(asset.hash, group === catalog.makerParts);
+          if (!thumb) throw new Error('Invalid thumbnail hash for ' + record.id);
+          asset.thumb = thumb;
+          delete asset.deriveThumb;
+        }
+      }
+      if (Object.hasOwn(record, 'previewIndex')) {
+        const index = record.previewIndex;
+        const thumb = record.assets?.[index]?.thumb;
+        if (!Number.isInteger(index) || index < 0 || typeof thumb !== 'string' || !thumb) {
+          throw new Error('Missing preview for ' + record.id);
+        }
+        record.preview = thumb;
+        delete record.previewIndex;
       }
     }
   }
   delete catalog.sharedAssetNotes;
   delete catalog.sharedAssetText;
+  delete catalog.sharedReferenceText;
   return catalog;
 }

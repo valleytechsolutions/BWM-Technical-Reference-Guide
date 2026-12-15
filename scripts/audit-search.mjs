@@ -5,8 +5,10 @@ import {searchMakerParts} from '../src/maker-search.mjs';
 import {searchWiringGuides} from '../src/wiring-guides.mjs';
 import {boardSearchText} from '../src/board-search-text.mjs';
 import {splitCatalog} from './catalog-split.mjs';
+import {restoreAssetNotes} from '../src/asset-notes.mjs';
 const full=JSON.parse(await fs.readFile(new URL('../library/catalog.json',import.meta.url),'utf8'));
 const {catalog}=splitCatalog(full);
+restoreAssetNotes(catalog);
 const failures=[];
 for(const [i,board] of full.boards.entries()){
   const lean=catalog.boards[i];

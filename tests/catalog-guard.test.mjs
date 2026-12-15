@@ -6,7 +6,7 @@ import path from 'node:path';
 import {catalogMismatches, prepareCatalog} from '../scripts/catalog-guard.mjs';
 import {splitCatalog} from '../scripts/catalog-split.mjs';
 import {coverageScopes,pinCoverage} from '../src/pin-coverage.mjs';
-import {availabilityLabel} from '../src/hardware-links.mjs';
+import {availabilityLabel, hardwareLinks} from '../src/hardware-links.mjs';
 import {restoreAssetNotes} from '../src/asset-notes.mjs';
 
 test('repeated attribution and revision fields survive splitting without a notes table', () => {
@@ -43,6 +43,73 @@ test('shared source notes round-trip for boards and maker parts, including revis
   const served = restoreAssetNotes(JSON.parse(JSON.stringify(catalog)));
   assert.deepEqual(restoreAssetNotes(served),original);
   assert.throws(()=>restoreAssetNotes({...catalog,sharedAssetNotes:[]}),/Missing source note/);
+});
+
+test('indexed sources, hardware links and pin notes round-trip across records without changing the audit', () => {
+  const url = 'https://example.org/boards/model-1/hardware-guide.pdf#page=4';
+  const warning = 'Check JP2 first. Revision B swaps the two signal contacts.';
+  const guide = {url, label: 'Board specifications and connector locations', kind: 'hardware-guide',
+    scope: 'board', availability: {status: 'reachable', http: 200, checked: '2026-12-01'}};
+  const common = {
+    revision: warning, coverage: warning, assets: [{url, sources: [url, 'unique']}],
+    documentation: {note: warning, website: {url}, resources: [guide]},
+    pinReferences: [{connector: 'J1', source: {url}, scope: warning,
+      pins: [{label: 'SCL', position: 'White', notes: warning, evidence: {row: 1}}]}]
+  };
+  const source = {
+    boards: [{id: 'b', ...common, sources: [url], specifications: [guide]}],
+    makerParts: [{id: 'm', ...common, sources: [{url, locator: warning}], notes: ['A', warning]}]
+  };
+  const original = structuredClone(source);
+  const {catalog} = splitCatalog(source);
+  assert.deepEqual(source, original);
+  const wire = JSON.stringify(catalog);
+  assert.ok(Buffer.byteLength(wire) < Buffer.byteLength(JSON.stringify(source)));
+  assert.equal(wire.split(url).length - 1, 1);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  assert.equal(catalog.boards[0].coverage, warning);
+  assert.equal(catalog.boards[0].pinReferences[0].pins[0].position, 'White');
+  const served = restoreAssetNotes(JSON.parse(wire));
+  assert.deepEqual(restoreAssetNotes(served), original);
+  for (const key of ['boards', 'makerParts']) {
+    assert.deepEqual(hardwareLinks(served[key][0]), hardwareLinks(original[key][0]));
+  }
+  const missing = JSON.parse(wire);
+  delete missing.sharedReferenceText;
+  assert.throws(() => restoreAssetNotes(missing), /Missing source/);
+  for (const index of [-1, 0.5, 99, '0']) {
+    const bad = JSON.parse(wire);
+    bad.boards[0].documentation.website.urlIndex = index;
+    assert.throws(() => restoreAssetNotes(bad), /Missing source url for b/);
+  }
+});
+
+test('thumbnail paths and preview choices are derived only when the match is exact', () => {
+  const hash = 'c'.repeat(64);
+  const thumb = 'thumbs/' + hash + '.webp';
+  const page = 'thumbs/' + hash + '-p7.webp';
+  const source = {
+    boards: [
+      {id: 'b', assets: [{hash, thumb: page}, {hash, thumb}], preview: thumb},
+      {id: 'custom', assets: [{hash, thumb: 'maker-' + thumb}], preview: 'cover.png'},
+      {id: 'empty', assets: [{hash, thumb: ''}], preview: ''}
+    ],
+    makerParts: [{id: 'm', assets: [{hash, thumb: 'maker-' + thumb}], preview: 'maker-' + thumb}]
+  };
+  const {catalog} = splitCatalog(source);
+  assert.equal(catalog.boards[0].previewIndex, 1);
+  assert.equal(catalog.boards[0].assets[1].deriveThumb, true);
+  assert.equal(catalog.boards[0].assets[0].thumb, page);
+  assert.equal(catalog.makerParts[0].assets[0].deriveThumb, true);
+  assert.deepEqual(catalog.boards.slice(1), source.boards.slice(1));
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), source);
+  const badHash = structuredClone(catalog);
+  badHash.boards[0].assets[1].hash = '../';
+  assert.throws(() => restoreAssetNotes(badHash), /Invalid thumbnail hash for b/);
+  const badIndex = structuredClone(catalog);
+  badIndex.makerParts[0].previewIndex = 2;
+  assert.throws(() => restoreAssetNotes(badIndex), /Missing preview for m/);
 });
 
 test('splitting preserves link evidence and displayed dates without changing the audit', () => {

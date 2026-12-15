@@ -5,7 +5,7 @@
 // The viewer keeps the source links, credits, scope, coverage status, review notes and hash.
 import {generatedSearchText} from '../src/board-search-text.mjs';
 import {coverageScopes} from '../src/pin-coverage.mjs';
-import {assetTextFields} from '../src/asset-notes.mjs';
+import {assetTextFields, standardThumbnail, visitReferenceText} from '../src/asset-notes.mjs';
 export const PIN_FILE = 'pin-connectors.json';
 
 // The viewer shows only the source check date. Keep the audit timestamp
@@ -17,38 +17,56 @@ function compactLink(link) {
   return {...link, availability: {...link.availability, checked: checked.slice(0, 10)}};
 }
 
+// Store only exact repetitions long enough to offset the dictionary entry
+// and its indexes. Preserve the two existing asset dictionaries on disk.
+function textDictionary(minimumLength) {
+  const counts = new Map();
+  const count = value => {
+    if (typeof value === 'string' && value.length >= minimumLength) {
+      counts.set(value, (counts.get(value) || 0) + 1);
+    }
+  };
+  function indexes() {
+    const ids = new Map();
+    for (const [value, n] of counts) {
+      if (n > 1) ids.set(value, ids.size);
+    }
+    return ids;
+  }
+  return {count, indexes};
+}
+
+function stringList(field, value) {
+  return (field === 'sources' || field === 'notes') &&
+    Array.isArray(value) && value.every(v => typeof v === 'string');
+}
+
 export function splitCatalog(catalog) {
   const pins = {};
-  // Thousands of source images share long, identical editorial notes. Store
-  // each repeated note once. Unique revision and safety text stays inline.
-  const noteCounts = new Map();
-  const sharedAssetNotes = [];
-  const noteIds = new Map();
-  const textCounts = new Map();
-  const sharedAssetText = [];
-  const textIds = new Map();
-  if (!catalog.sharedAssetNotes && !catalog.sharedAssetText) {
-    for (const group of [catalog.boards, catalog.makerParts]) {
-      if (!Array.isArray(group)) continue;
-      for (const record of group) {
-        for (const asset of record.assets || []) {
-          const {notes} = asset;
-          if (typeof notes === 'string' && notes.length >= 60) noteCounts.set(notes, (noteCounts.get(notes) || 0) + 1);
-          for (const field of assetTextFields) {
-            const value = asset[field];
-            if (typeof value === 'string' && value.length >= 28) textCounts.set(value, (textCounts.get(value) || 0) + 1);
-          }
-        }
+  const notes = textDictionary(60);
+  const text = textDictionary(28);
+  const references = textDictionary(28);
+  for (const group of [catalog.boards, catalog.makerParts]) {
+    if (!Array.isArray(group)) continue;
+    for (const record of group) {
+      if (!catalog.sharedReferenceText) {
+        visitReferenceText(record, (item, field) => {
+          const value = item[field];
+          if (stringList(field, value)) value.forEach(references.count);
+          else references.count(value);
+        });
+      }
+      if (catalog.sharedAssetNotes || catalog.sharedAssetText) continue;
+      for (const asset of record.assets || []) {
+        notes.count(asset.notes);
+        for (const field of assetTextFields) text.count(asset[field]);
       }
     }
-    for (const [note, count] of noteCounts) {
-      if (count > 1) noteIds.set(note, sharedAssetNotes.push(note) - 1);
-    }
-    for (const [value, count] of textCounts) {
-      if (count > 1) textIds.set(value, sharedAssetText.push(value) - 1);
-    }
   }
-  const strip = record => {
+  const noteIds = notes.indexes();
+  const textIds = text.indexes();
+  const referenceIds = references.indexes();
+  const strip = (record, maker = false) => {
     const assets = Array.isArray(record.assets) ? record.assets.map(({provenance, collected, ...asset}) => {
       if (noteIds.has(asset.notes)) {
         asset.noteIndex = noteIds.get(asset.notes);
@@ -59,15 +77,42 @@ export function splitCatalog(catalog) {
         asset[field + 'Index'] = textIds.get(asset[field]);
         delete asset[field];
       }
+      if (asset.thumb && asset.thumb === standardThumbnail(asset.hash, maker)) {
+        asset.deriveThumb = true;
+        delete asset.thumb;
+      }
       return asset;
     }) : null;
     const lean = {...record};
     if (assets) lean.assets = assets;
+    if (assets && record.preview) {
+      const index = record.assets.findIndex(a => a.thumb === record.preview);
+      if (index >= 0) {
+        lean.previewIndex = index;
+        delete lean.preview;
+      }
+    }
     if (record.documentation) {
       const docs = {...record.documentation};
       if (docs.website) docs.website = compactLink(docs.website);
       if (Array.isArray(docs.resources)) docs.resources = docs.resources.map(compactLink);
       lean.documentation = docs;
+    }
+    if (referenceIds.size) {
+      // The input can contain shared link or pin objects. Keep all changes on
+      // the served copy, including when an entire list of strings is indexed.
+      for (const field of ['sources', 'documentation', 'specifications', 'pinReferences']) {
+        if (lean[field]) lean[field] = structuredClone(lean[field]);
+      }
+      visitReferenceText(lean, (item, field) => {
+        const value = item[field];
+        if (referenceIds.has(value)) {
+          item[field + 'Index'] = referenceIds.get(value);
+        } else if (stringList(field, value) && value.some(v => referenceIds.has(v))) {
+          item[field + 'Index'] = value.map(v => referenceIds.get(v) ?? v);
+        } else return;
+        delete item[field];
+      });
     }
     if (record.pinoutCoverage) {
       const {missing, functionTableCount, functionSheetCount, completeDeviceApproved, ...coverage} = record.pinoutCoverage;
@@ -96,9 +141,10 @@ export function splitCatalog(catalog) {
   };
   return {catalog: {
     ...catalog,
-    ...(sharedAssetNotes.length ? {sharedAssetNotes} : {}),
-    ...(sharedAssetText.length ? {sharedAssetText} : {}),
+    ...(noteIds.size ? {sharedAssetNotes: [...noteIds.keys()]} : {}),
+    ...(textIds.size ? {sharedAssetText: [...textIds.keys()]} : {}),
+    ...(referenceIds.size ? {sharedReferenceText: [...referenceIds.keys()]} : {}),
     ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}),
-    ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})
+    ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(record => strip(record, true))} : {})
   }, pins};
 }

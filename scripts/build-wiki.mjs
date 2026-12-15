@@ -4,6 +4,7 @@ import {articles, makerIntros} from '../data/wiki.mjs';
 import {hardwareLinks,documentationSummary,availabilityLabel,referenceSourceURL} from '../src/hardware-links.mjs';
 const appVersion=JSON.parse(await fs.readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 import {coverageLabels} from '../src/pin-coverage.mjs';
+import {restoreAssetNotes} from '../src/asset-notes.mjs';
 import {wiringHTML,wiringMarkdown} from './wiring-wiki.mjs';
 
 const site='https://valleytech-black-wire-guide.pages.dev';
@@ -14,7 +15,7 @@ const link=(url,label)=>`<a href="${escape(referenceSourceURL(url))}">${escape(l
 const list=(items,ordered=false)=>{const tag=ordered?'ol':'ul';return `<${tag}>${items.map(s=>`<li>${escape(s)}</li>`).join('')}</${tag}>`;};
 
 export async function buildWiki(out,base='/') {
- const catalog=JSON.parse(await fs.readFile('public/catalog.json','utf8'));
+ const catalog=restoreAssetNotes(JSON.parse(await fs.readFile('public/catalog.json','utf8')));
  const paths=[];
  const page=async(route,name,description,body,type='WebPage')=>{
   const url=site+base+route;
@@ -72,7 +73,7 @@ export async function buildWiki(out,base='/') {
 
 export async function buildWikiMarkdown(out='docs/wiki') {
  await fs.mkdir(out,{recursive:true});
- const catalog=JSON.parse(await fs.readFile('public/catalog.json','utf8'));
+ const catalog=restoreAssetNotes(JSON.parse(await fs.readFile('public/catalog.json','utf8')));
  const guides=catalog.wiringGuides||[];
  for(const g of guides)await fs.writeFile(path.join(out,'wiring-'+g.id+'.md'),wiringMarkdown(g,catalog));
  await fs.writeFile(path.join(out,'Wiring.md'),`# Wiring & protocols\n\nOriginal connection diagrams, signal tables, practical checks and manufacturer sources. These guides are distinct from physical board pinouts and are not bench certifications.\n\n${guides.map(g=>`- [${g.name}](wiring-${g.id}.md) — ${g.summary}`).join('\n')}\n\n[Open the wiring desk](${site}/?tab=wiring)\n`);

@@ -5,6 +5,7 @@ Board pinouts, manufacturer source files and power data. Every reference keeps i
 [Open the guide](https://valleytech-black-wire-guide.pages.dev/) · [Public reference wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)
 
 - [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.
+- [Connector maps and board manuals](connector-maps-and-board-manuals.md) — First Edition / 2026 · Digital collection 2026.12.10
 - [C5 recovery and header maps](c5-recovery-and-header-maps.md) — First Edition / 2026 · Digital collection 2026.12.9
 - [ESP32-S31 and C5 pinouts](esp32-s31-and-c5-pinouts.md) — First Edition / 2026 · Digital collection 2026.12.8
 - [Motor drivers, sensors and development boards](motor-drivers-sensors-and-development-boards.md) — First Edition / 2026 · Digital collection 2026.12.7
