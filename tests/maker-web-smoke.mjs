@@ -39,6 +39,20 @@ try{
  await expect.poll(()=>page.locator('.maker-image-stage img').evaluate(im=>im.complete&&im.naturalWidth>100)).toBe(true);await page.locator('.maker-gallery').scrollIntoViewIfNeeded();await page.screenshot({path:'data/qa/makers/'+(live?'live-':'')+'power-mobile.png'});await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Reset search & filters'}).click();
  await page.setViewportSize({width:1440,height:1050});await page.getByRole('button',{name:/^Board library/}).click();await search.fill('BME280');await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Explore parts'})).toBeVisible();await page.getByRole('button',{name:'Explore parts'}).click();await expect(page.locator('.maker-card').first()).toContainText('BME280');
+ // The document can fit even when the modal clips a multi-line board name.
+ for (const id of ['maker-existing-seeed-studio-expansion-grove-basic-kit-for-raspberry-pi-pico', 'maker-waveshare-faad3351cbb4']) {
+  await page.setViewportSize({width:320,height:812});
+  await page.goto(url+'?tab=makers&part='+id);
+  const dialog=page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.secondary-button').first()).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  for (const width of [320,390]) {
+   await page.setViewportSize({width,height:812});
+   await expect.poll(()=>dialog.evaluate(el=>el.scrollWidth-el.clientWidth), {message:id+' at '+width+'px'}).toBeLessThanOrEqual(1);
+   expect(await dialog.locator('.secondary-button').evaluateAll(nodes=>nodes.every(b=>b.scrollWidth<=b.clientWidth+1))).toBe(true);
+  }
+ }
  expect(errors).toEqual([]);
  console.log(JSON.stringify({passed:true,target:live?'production':'local',checks:['exact controller identity','source and label disclosure','shareable records','interface filtering','punctuation normalization','explicit spelling suggestions','mobile overflow','cross-library discovery']}));
 }finally{await browser?.close();server?.kill();}
