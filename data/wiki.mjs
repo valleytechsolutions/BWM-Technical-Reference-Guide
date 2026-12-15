@@ -25,7 +25,7 @@ export const articles = [
     },
     {
       "heading": "Match the board revision",
-      "text": "Match the module suffix before using GPIO15. On the Espressif ESP32-C5-DevKitC-1 with SPI PSRAM, J3 pin 6 is reserved. On the WeAct ESP32-C5-A, check H3 pin 6. For ESP-Mosaico, choose the correct CoreBoard revision and follow the rear view. H1 is rotated 180° relative to H2. Both sheets leave the disputed alternate function of H2 pin 3 unassigned."
+      "text": "Match the module suffix before using GPIO15. On the Espressif ESP32-C5-DevKitC-1 with SPI PSRAM, J3 pin 6 is reserved. On the WeAct ESP32-C5-A, read H1 and H3 from the antenna toward the USB connectors. The image transcription counts up from the USB end, so H3 pin 6 appears as Entry 11 on the right header. N/15 is reserved on the N16R8 module. For ESP-Mosaico, choose the correct CoreBoard revision and follow the rear view. H1 is rotated 180° relative to H2. Both sheets leave the disputed alternate function of H2 pin 3 unassigned."
     },
     {
       "heading": "Espressif",

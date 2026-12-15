@@ -14,7 +14,7 @@ export function pinGroups(record, transcription) {
     groups.push({
       name: connector.name || connector.id, file: asset.file, source: {url: asset.url, locator: asset.label},
       review: levels[transcription.review] || 'Transcribed from a drawing',
-      scope: 'Positions follow the transcription. Use the original drawing for pin 1, orientation and any omitted pads.',
+      scope: 'Entry numbers follow the transcription and may run in reverse order from the physical pin numbers. Check pin 1 and orientation on the drawing.',
       pins: connector.pins.map(pin => ({
         position: 'Entry ' + pin.position, label: pin.label,
         purpose: (pin.functions || []).join(' / '), notes: pin.notes,
