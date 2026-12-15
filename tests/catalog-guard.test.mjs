@@ -7,6 +7,21 @@ import {catalogMismatches, prepareCatalog} from '../scripts/catalog-guard.mjs';
 import {splitCatalog} from '../scripts/catalog-split.mjs';
 import {coverageScopes,pinCoverage} from '../src/pin-coverage.mjs';
 import {availabilityLabel} from '../src/hardware-links.mjs';
+import {restoreAssetNotes} from '../src/asset-notes.mjs';
+
+test('shared source notes round-trip for boards and maker parts, including revision warnings', () => {
+  const notes = 'Check the PCB revision before using the labeled pads. Some contacts are reserved.';
+  const original = {boards:[{id:'a',assets:[{notes},{notes:'V2 only'}]}],makerParts:[{id:'b',assets:[{notes},{}]}]};
+  const full = structuredClone(original);
+  const {catalog} = splitCatalog(full);
+  assert.deepEqual(full, original);
+  assert.deepEqual(catalog.sharedAssetNotes, [notes]);
+  assert.deepEqual(catalog.boards[0].assets, [{noteIndex:0},{notes:'V2 only'}]);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  const served = restoreAssetNotes(JSON.parse(JSON.stringify(catalog)));
+  assert.deepEqual(restoreAssetNotes(served),original);
+  assert.throws(()=>restoreAssetNotes({...catalog,sharedAssetNotes:[]}),/Missing source note/);
+});
 
 test('splitting preserves link evidence and displayed dates without changing the audit', () => {
   const website = {url: 'https://example.org', availability: {status: 'reachable', checked: '2026-10-01T00:04:00.012345+05:30'}};

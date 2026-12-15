@@ -51,6 +51,18 @@ test('all document links remain available, including late schematic revisions',(
  assert.equal(hardwareLinks({documentation:{resources:Array.from({length:12},(_,i)=>({url:'https://maker.example/revision/'+i,kind:'schematic'}))}}).length,12);
 });
 
+test('a board datasheet takes priority over chip sheets and untyped copies of the same link',()=>{
+ const url='https://maker.example/board.pdf';
+ const documentation={website:{url:'https://maker.example/model'}, resources:[
+  {kind:'source',url}, {kind:'datasheet',scope:'component',url:'https://maker.example/chip'},
+  {kind:'hardware-guide',scope:'board',url:'https://maker.example/manual'},
+  {kind:'datasheet',scope:'board',url}
+ ]};
+ const links=hardwareLinks({documentation});
+ assert.deepEqual(links.map(s=>[s.kind,s.scope]),[['website',undefined],['datasheet','board'],['hardware-guide','board'],['datasheet','component']]);
+ assert.equal(documentation.resources[0].kind,'source');
+});
+
 test('saved document navigation rejects traversal and uses linked visual coverage',()=>{
  assert.equal(safeLibraryPath('../private.pdf'),false);assert.equal(safeLibraryPath('media/%2e%2e/private.pdf'),false);
  assert.equal(safeLibraryPath('media/'+'a'.repeat(64)+'.pdf'),true);

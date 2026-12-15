@@ -52,6 +52,12 @@ export function hardwareLinks(record){
  const resources=(d.resources||[]).filter(s=>safeSourceURL(s.url)).map(s=>({...s,label:s.label||documentKinds[s.kind]||'Hardware document',file:safeLibraryPath(s.file)?s.file:undefined,kind:s.kind||'source'}));
  const specs=(record.specifications||[]).filter(s=>safeSourceURL(s.url)).map(s=>({...s,label:s.label||'Specifications & hardware guide',kind:'specification'}));
  const sources=(record.sources||[]).map(s=>typeof s==='string'?{url:s}:s).filter(s=>safeSourceURL(s?.url)).map(s=>({...s,label:'Hardware source documentation',kind:'source'}));
+ // Keep model-specific references in the first visible group. A document
+ // can also have an untyped source entry with the very same URL.
+ const priority=s=>s.kind==='datasheet' && s.scope==='board' ? 0
+   : s.kind==='hardware-guide' && s.scope==='board' ? 1
+   : s.kind==='datasheet' ? 2 : 3;
+ resources.sort((a,b)=>priority(a)-priority(b));
  // Keep a typed datasheet even when its HTML URL is also the original website.
  return [...website,...resources,...specs,...sources].filter(s=>{const key=s.url+'|'+(s.kind==='website'?'website':'document');if(seen.has(key))return false;seen.add(key);return true;});
 }

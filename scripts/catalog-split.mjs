@@ -18,8 +18,32 @@ function compactLink(link) {
 
 export function splitCatalog(catalog) {
   const pins = {};
+  // Thousands of source images share long, identical editorial notes. Store
+  // each repeated note once. Unique revision and safety text stays inline.
+  const noteCounts = new Map();
+  const sharedAssetNotes = [];
+  const noteIds = new Map();
+  if (!catalog.sharedAssetNotes) {
+    for (const group of [catalog.boards, catalog.makerParts]) {
+      if (!Array.isArray(group)) continue;
+      for (const record of group) {
+        for (const {notes} of record.assets || []) {
+          if (typeof notes === 'string' && notes.length >= 60) noteCounts.set(notes, (noteCounts.get(notes) || 0) + 1);
+        }
+      }
+    }
+    for (const [note, count] of noteCounts) {
+      if (count > 1) noteIds.set(note, sharedAssetNotes.push(note) - 1);
+    }
+  }
   const strip = record => {
-    const assets = Array.isArray(record.assets) ? record.assets.map(({provenance, collected, ...asset}) => asset) : null;
+    const assets = Array.isArray(record.assets) ? record.assets.map(({provenance, collected, ...asset}) => {
+      if (noteIds.has(asset.notes)) {
+        asset.noteIndex = noteIds.get(asset.notes);
+        delete asset.notes;
+      }
+      return asset;
+    }) : null;
     const lean = {...record};
     if (assets) lean.assets = assets;
     if (record.documentation) {
@@ -53,5 +77,5 @@ export function splitCatalog(catalog) {
     }
     return lean;
   };
-  return {catalog: {...catalog, ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}), ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})}, pins};
+  return {catalog: {...catalog, ...(sharedAssetNotes.length ? {sharedAssetNotes} : {}), ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}), ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})}, pins};
 }

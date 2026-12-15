@@ -21,9 +21,15 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.16/Black-Wire-0.16.16-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.17/Black-Wire-0.16.17-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## ESP32-S31 and C5 pinouts / 0.16.17
+
+This update adds 23 listings and revises 21 others across ten brands. The 44 distinct physical pinout drawings include 14 original Black Wire sheets available offline and 30 diagrams hosted by manufacturers. Browse WeAct Studio, ESP32-S31 and ESP32-C5 boards alongside 16 RAKwireless WisBlock modules.
+
+Search 815 positions across 49 connector tables. The WeAct ESP32-S31-A V1.0 sheet covers H1, H2 and H3. Some sheets cover one connector only. Check the scope beside each drawing. The guide now lists board or module datasheets for 391 of 4,091 entries. The links panel puts model documentation first and identifies chip datasheets separately. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/esp32-s31-and-c5-pinouts/).
 
 ## Motor drivers, sensors and development boards / 0.16.16
 
