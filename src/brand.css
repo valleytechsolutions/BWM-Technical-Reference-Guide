@@ -355,3 +355,15 @@
 :root .project-support a{display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);font-size:12px;line-height:1.5;text-decoration:none}
 :root .project-support a:hover{text-decoration:underline;color:var(--gold)}
 :root .colophon-meta{flex-wrap:wrap}
+
+/* Give the viewer the space below the actual header, including wrapped titles. */
+.board-dialog[open]{display:flex;flex-direction:column}
+.board-dialog>.dialog-header{flex:none;max-height:38dvh;overflow:auto}
+.board-dialog>.dialog-content{height:auto;min-height:0;flex:1}
+.mobile-board-revision{display:none}
+@media(max-width:760px){
+  .board-dialog[open]{height:95dvh}
+  .mobile-board-revision{display:block;flex:none;padding:10px 17px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+  .mobile-board-revision summary{cursor:pointer}
+  .mobile-board-revision p{margin:8px 0 0}
+}

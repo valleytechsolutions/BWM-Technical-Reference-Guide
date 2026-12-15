@@ -96,6 +96,15 @@ try{
   const addBox=await mobileDialog.getByRole('button',{name:'Add to breadboard',exact:true}).boundingBox();
   const close=mobileDialog.getByRole('button',{name:'Close board',exact:true});
   const closeBox=await close.boundingBox();
+  if(board.assets.length){
+   const revision=mobileDialog.locator('.mobile-board-revision');
+   await expect(revision.locator('summary')).toContainText(board.revision||'Not identified');
+   await revision.locator('summary').click();
+   if(board.coverage)await expect(revision.locator('p').first()).toHaveText(board.coverage);
+   const viewer=await mobileDialog.locator('.viewer').boundingBox();
+   const dialogBox=await mobileDialog.boundingBox();
+   expect(viewer.y+viewer.height).toBeLessThanOrEqual(dialogBox.y+dialogBox.height+1);
+  }
   expect(titleBox.width).toBeGreaterThan((await mobileDialog.boundingBox()).width/2);
   expect(addBox.y).toBeGreaterThanOrEqual(titleBox.y+titleBox.height);
   expect(closeBox.x).toBeGreaterThanOrEqual(0);expect(closeBox.x+closeBox.width).toBeLessThanOrEqual(390);
