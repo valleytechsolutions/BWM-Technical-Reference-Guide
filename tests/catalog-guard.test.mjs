@@ -9,6 +9,28 @@ import {coverageScopes,pinCoverage} from '../src/pin-coverage.mjs';
 import {availabilityLabel} from '../src/hardware-links.mjs';
 import {restoreAssetNotes} from '../src/asset-notes.mjs';
 
+test('repeated attribution and revision fields survive splitting without a notes table', () => {
+  const asset = {
+    rights: 'Use under the terms provided by the original manufacturer.',
+    revision: 'For the first PCB revision only.',
+    review: 'Physical orientation derived from the top view.'
+  };
+  const original = {boards:[{id:'a',assets:[asset]}],makerParts:[{id:'b',assets:[{...asset, notes:'J1 only'}]}]};
+  const copy = structuredClone(original);
+  const {catalog} = splitCatalog(copy);
+  assert.deepEqual(copy, original);
+  assert.equal(catalog.sharedAssetNotes, undefined);
+  assert.equal(catalog.sharedAssetText.length, 3);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), original);
+  assert.throws(() => restoreAssetNotes({...catalog, sharedAssetText: undefined}), /Missing source rights/);
+  for (const revisionIndex of [-1, 0.5, 5, '0']) {
+    const bad = structuredClone(catalog);
+    bad.boards[0].assets[0].revisionIndex = revisionIndex;
+    assert.throws(() => restoreAssetNotes(bad), /Missing source revision/);
+  }
+});
+
 test('shared source notes round-trip for boards and maker parts, including revision warnings', () => {
   const notes = 'Check the PCB revision before using the labeled pads. Some contacts are reserved.';
   const original = {boards:[{id:'a',assets:[{notes},{notes:'V2 only'}]}],makerParts:[{id:'b',assets:[{notes},{}]}]};
@@ -120,7 +142,7 @@ test('first-load catalogs omit ingestion metadata while retaining source credits
     await fs.writeFile(file('source.json'), JSON.stringify(source));
     await fs.writeFile(file('library.json'), original);
     await prepareCatalog({library: file('library.json'), target: file('public.json'), sourceFile: file('source.json')});
-    const lean = JSON.parse(await fs.readFile(file('public.json'), 'utf8'));
+    const lean = restoreAssetNotes(JSON.parse(await fs.readFile(file('public.json'), 'utf8')));
     const {provenance, ...visible} = asset;
     for (const record of [lean.boards[0], lean.makerParts[0]]) {
       assert.deepEqual(record.assets[0], visible);

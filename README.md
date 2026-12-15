@@ -21,9 +21,15 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.17/Black-Wire-0.16.17-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.18/Black-Wire-0.16.18-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## C5 recovery and header maps / 0.16.18
+
+This update adds physical connector maps to 70 existing listings and introduces the GLYPH S3 Lucid and GLYPH S3 Motor Driver. The 76 distinct physical pinout drawings include 42 original Black Wire diagrams available offline and 34 drawings hosted by manufacturers. Find 34 FriendlyELEC header maps, 25 WeAct Studio models and Seeed Studio module and carrier connections.
+
+Use the 54 tables accompanying these maps to look up 1,478 contact positions. Check the connector and revision on each sheet. One header does not cover a whole board. The guide now identifies board or module datasheets for 434 of 4,093 listings, up 43. Manuals, product briefs and chip datasheets are listed separately. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/c5-recovery-and-header-maps/).
 
 ## ESP32-S31 and C5 pinouts / 0.16.17
 

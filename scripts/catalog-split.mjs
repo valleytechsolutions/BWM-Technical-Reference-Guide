@@ -5,6 +5,7 @@
 // The viewer keeps the source links, credits, scope, coverage status, review notes and hash.
 import {generatedSearchText} from '../src/board-search-text.mjs';
 import {coverageScopes} from '../src/pin-coverage.mjs';
+import {assetTextFields} from '../src/asset-notes.mjs';
 export const PIN_FILE = 'pin-connectors.json';
 
 // The viewer shows only the source check date. Keep the audit timestamp
@@ -23,17 +24,28 @@ export function splitCatalog(catalog) {
   const noteCounts = new Map();
   const sharedAssetNotes = [];
   const noteIds = new Map();
-  if (!catalog.sharedAssetNotes) {
+  const textCounts = new Map();
+  const sharedAssetText = [];
+  const textIds = new Map();
+  if (!catalog.sharedAssetNotes && !catalog.sharedAssetText) {
     for (const group of [catalog.boards, catalog.makerParts]) {
       if (!Array.isArray(group)) continue;
       for (const record of group) {
-        for (const {notes} of record.assets || []) {
+        for (const asset of record.assets || []) {
+          const {notes} = asset;
           if (typeof notes === 'string' && notes.length >= 60) noteCounts.set(notes, (noteCounts.get(notes) || 0) + 1);
+          for (const field of assetTextFields) {
+            const value = asset[field];
+            if (typeof value === 'string' && value.length >= 28) textCounts.set(value, (textCounts.get(value) || 0) + 1);
+          }
         }
       }
     }
     for (const [note, count] of noteCounts) {
       if (count > 1) noteIds.set(note, sharedAssetNotes.push(note) - 1);
+    }
+    for (const [value, count] of textCounts) {
+      if (count > 1) textIds.set(value, sharedAssetText.push(value) - 1);
     }
   }
   const strip = record => {
@@ -41,6 +53,11 @@ export function splitCatalog(catalog) {
       if (noteIds.has(asset.notes)) {
         asset.noteIndex = noteIds.get(asset.notes);
         delete asset.notes;
+      }
+      for (const field of assetTextFields) {
+        if (!textIds.has(asset[field])) continue;
+        asset[field + 'Index'] = textIds.get(asset[field]);
+        delete asset[field];
       }
       return asset;
     }) : null;
@@ -77,5 +94,11 @@ export function splitCatalog(catalog) {
     }
     return lean;
   };
-  return {catalog: {...catalog, ...(sharedAssetNotes.length ? {sharedAssetNotes} : {}), ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}), ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})}, pins};
+  return {catalog: {
+    ...catalog,
+    ...(sharedAssetNotes.length ? {sharedAssetNotes} : {}),
+    ...(sharedAssetText.length ? {sharedAssetText} : {}),
+    ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}),
+    ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(strip)} : {})
+  }, pins};
 }
