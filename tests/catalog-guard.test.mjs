@@ -6,6 +6,26 @@ import path from 'node:path';
 import {catalogMismatches, prepareCatalog} from '../scripts/catalog-guard.mjs';
 import {splitCatalog} from '../scripts/catalog-split.mjs';
 import {coverageScopes,pinCoverage} from '../src/pin-coverage.mjs';
+import {availabilityLabel} from '../src/hardware-links.mjs';
+
+test('splitting preserves link evidence and displayed dates without changing the audit', () => {
+  const website = {url: 'https://example.org', availability: {status: 'reachable', checked: '2026-10-01T00:04:00.012345+05:30'}};
+  const drawing = {sha256: 'a'.repeat(64), rights: 'CC BY-SA', availability: {status: 'not-found', checked: '2026-09-27T19:05:01Z'}};
+  const custom = {availability: {status: 'access-limited', checked: 'pending review'}};
+  const documentation = {website, resources: [drawing, custom, {}]};
+  const input = {boards: [{documentation}], makerParts: [{documentation}]};
+  const original = structuredClone(input);
+  const {catalog} = splitCatalog(input);
+  for (const group of ['boards', 'makerParts']) {
+    const docs = catalog[group][0].documentation;
+    assert.deepEqual(docs.website, {...website, availability: {...website.availability, checked: '2026-10-01'}});
+    assert.deepEqual(docs.resources, [{...drawing, availability: {...drawing.availability, checked: '2026-09-27'}}, custom, {}]);
+    assert.equal(availabilityLabel(docs.website.availability), availabilityLabel(website.availability));
+    assert.equal(availabilityLabel(docs.resources[0].availability), availabilityLabel(drawing.availability));
+  }
+  assert.deepEqual(input, original);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+});
 
 test('compact coverage keeps custom connector warnings and restores standard scope exactly',()=>{
   const examples=Object.entries(coverageScopes).map(([status,scope])=>({pinoutCoverage:{status,scope,physicalCount:1}}));

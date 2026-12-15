@@ -21,9 +21,15 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.15/Black-Wire-0.16.15-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.16/Black-Wire-0.16.16-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## Motor drivers, sensors and development boards / 0.16.16
+
+This update adds 111 listings across five brands and 109 distinct physical pinout drawings. Browse 53 RAKwireless WisBlock modules, 31 Pololu boards and carriers, 12 Adafruit breakouts, eight George Robotics boards and seven Pycom boards. Nine Adafruit drawings are included for offline use. The other 100 drawings open at the source.
+
+Use **Pin sheet** on supported Adafruit and Pololu modules to search 212 connector positions across 35 rows and headers. The Romi 32U4 has separate AVR and Raspberry Pi views. Some manufacturers supply the same drawing for two models. Verify the model and revision in the linked documentation. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/motor-drivers-sensors-and-development-boards/).
 
 ## December 14 hardware pinouts / 0.16.15
 

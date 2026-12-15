@@ -6,12 +6,28 @@
 import {generatedSearchText} from '../src/board-search-text.mjs';
 import {coverageScopes} from '../src/pin-coverage.mjs';
 export const PIN_FILE = 'pin-connectors.json';
+
+// The viewer shows only the source check date. Keep the audit timestamp
+// in the full library and preserve the publisher's calendar date here.
+function compactLink(link) {
+  const checked = link?.availability?.checked;
+  if (typeof checked !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(checked)) return link;
+  return {...link, availability: {...link.availability, checked: checked.slice(0, 10)}};
+}
+
 export function splitCatalog(catalog) {
   const pins = {};
   const strip = record => {
     const assets = Array.isArray(record.assets) ? record.assets.map(({provenance, collected, ...asset}) => asset) : null;
     const lean = {...record};
     if (assets) lean.assets = assets;
+    if (record.documentation) {
+      const docs = {...record.documentation};
+      if (docs.website) docs.website = compactLink(docs.website);
+      if (Array.isArray(docs.resources)) docs.resources = docs.resources.map(compactLink);
+      lean.documentation = docs;
+    }
     if (record.pinoutCoverage) {
       const {missing, functionTableCount, functionSheetCount, completeDeviceApproved, ...coverage} = record.pinoutCoverage;
       if (coverage.scope === coverageScopes[coverage.status]) delete coverage.scope;
