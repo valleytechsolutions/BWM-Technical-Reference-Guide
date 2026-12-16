@@ -46,8 +46,12 @@ export function searchBoards(boards,{query='',brand='',processor='',family='',ar
   if(!q)return true;
   const idx=searchIndex(b);
   if(variant&&!idx.variants.has(variant))return false;
-  if(suffix&&!idx.variants.has('esp32'+suffix)&&!includesModel(idx.identity,suffix))return false;
   if(teensyRevision&&idx.name.includes('teensy')&&q.includes('++')!==idx.name.includes('++'))return false;
+  // A full part number like C001-C2 can end in a processor suffix.
+  // Keep a standalone C2 query restricted to matching board identities.
+  if(suffix&&!idx.variants.has('esp32'+suffix)&&!includesModel(idx.identity,suffix)){
+   return terms.length>1&&idx.aliases.includes(q);
+  }
   if(q&&[idx.name,...idx.aliases].includes(q))return true;
   // A printed alphanumeric model may omit the separator a person types (for
   // example RAK13002 / RAK-13002). Keep numeric suffix boundaries intact.

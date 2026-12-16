@@ -2,11 +2,12 @@ import React, {useState} from 'react';
 import {formatFarads, partSize, partTransform, localPinPosition} from './breadboard.mjs';
 import {libraryURL} from './runtime.mjs';
 import MountedBreadboardPart from './MountedBreadboardPart.jsx';
+import {connectorOnly, orderedAssets} from './pin-coverage.mjs';
 
 export function referenceArtwork(record) {
   const images = (record?.assets || []).filter(a => ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(a.extension) && !a.previewError);
-  const asset = images.find(a => a.type === 'pinout image') || images[0];
-  return asset?.display || asset?.file || record?.preview || null;
+  const asset = orderedAssets(images).find(a => !connectorOnly(a));
+  return asset?.display || asset?.file || (images.some(connectorOnly) ? null : record?.preview) || null;
 }
 const activate = action => e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); } };
 

@@ -40,6 +40,21 @@ test('Separators, Unicode dashes, exact names and plus variants remain meaningfu
  assert.deepEqual(searchBoards(teensy,{query:'teensy 2.0'}).map(x=>x.id),['two']);
  assert.deepEqual(searchBoards(teensy,{query:'teensy++ 2.0'}).map(x=>x.id),['plus']);
 });
+test('Exact part number aliases ending in C2 work without weakening ESP32 or board filters',()=>{
+ const rows=[
+  b('base','Base Bottom v1.1','M5Stack','',{aliases:['C001-C2','Base Bottom v1.1 C001-C2']}),
+  b('c2','ESP32-C2 DevKit','Espressif','ESP32-C2'),
+  b('c5','ESP32-C5 DevKit','Espressif','ESP32-C5',{aliases:['C2','ESP32-C2']})
+ ];
+ for(const query of ['C001-C2','c001 c2','C001–C2','C001C2','Base Bottom v1.1 C001-C2']){
+  assert.deepEqual(searchBoards(rows,{query}).map(x=>x.id),['base'],query);
+ }
+ for(const query of ['C2','ESP32-C2','esp32 c2','ESP32C2']){
+  assert.deepEqual(searchBoards(rows,{query}).map(x=>x.id),['c2'],query);
+ }
+ assert.deepEqual(searchBoards(rows,{query:'C001-C2',processor:'ESP32-C2'}),[]);
+ assert.deepEqual(searchBoards(rows,{query:'C001-C2',brand:'Espressif'}),[]);
+});
 test('Exact board identity outranks a matching filename, while filenames stay searchable',()=>{
  const rows=[b('file','Accessory kit','Other','',{searchText:'Accessory kit Raspberry Pi Pico 2 pinout.png'}),b('exact','Pico 2','Raspberry Pi','RP2350')];
  assert.deepEqual(searchBoards(rows,{query:'Pico-2'}).map(x=>x.id),['exact','file']);

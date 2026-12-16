@@ -19,7 +19,7 @@ function sameDrawing(maker,board){
     maker.file!=='maker-media/'+hash+'.svg'||board.file!=='media/'+hash+'.svg')return false;
  const base='https://raw.githubusercontent.com/valleytechsolutions/black-wire-pinouts/main/library/';
  for(const asset of [maker,board]){
-  if(asset.editorial!==true||asset.type!=='pinout image'||asset.url!==base+asset.file)return false;
+  if(asset.editorial!==true||!['pinout image','connector reference'].includes(asset.type)||asset.url!==base+asset.file)return false;
   // The compact viewer catalog keeps credits and sources but omits ingestion provenance.
   const p=asset.provenance;
   if(p&&(p.kind!=='original-editorial'||p.sourceSha256!==hash||p.sourceUrl!==asset.url))return false;

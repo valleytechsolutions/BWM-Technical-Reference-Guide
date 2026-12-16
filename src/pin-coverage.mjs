@@ -16,5 +16,19 @@ export function pinCoverage(record){
   if(data.scope!==undefined||!Object.hasOwn(coverageScopes,data.status))return data;
   return {...data,scope:coverageScopes[data.status]};
 }
-export const pinPriority=a=>a.editorial&&a.type==='pinout image'?-1:a.type==='pinout image'?0:a.type==='pin function reference'?1:/physical board pinout|prettypin/i.test(a.label)?2:3;
+// A cable legend describes a connection, not the layout of the device.
+// Recognize older offline copies that still classified these sheets as pinouts.
+export function connectorOnly(a) {
+  return a.editorial===true && (a.type==='connector reference' ||
+    /\bcable (?:view|pinout)\b|\bHY2\.0-4P pinout$/i.test(a.label));
+}
+export function pinPriority(a) {
+  if(connectorOnly(a)) return 9;
+  if(a.type==='pinout image') return a.editorial ? 1 : 0;
+  if(/physical board pinout|prettypin/i.test(a.label)) return 2;
+  if(/photo|board labeling image|GPIO reference image/i.test(a.type)) return 3;
+  if(a.type==='pin function reference') return 4;
+  if(a.extension==='pdf') return /manufacturer hardware guide/i.test(a.label) ? 6 : 7;
+  return 5;
+}
 export function orderedAssets(assets){return [...assets].sort((a,b)=>pinPriority(a)-pinPriority(b));}

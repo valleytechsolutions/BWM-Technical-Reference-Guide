@@ -37,7 +37,8 @@ test('matching hashes alone never hide distinct pages, views or provenance',()=>
    {provenance:{...board.provenance,sourceSha256:'b'.repeat(64)}},
    {provenance:{...board.provenance,sourcePage:'https://example.org/different'}}]){
   const other={...board,...changed};
-  assert.deepEqual(makerAssets(part,{boards:[{id:'board',assets:[other]}]}),[maker,other]);
+  const expected = other.editorial ? [maker,other] : [other,maker];
+  assert.deepEqual(makerAssets(part,{boards:[{id:'board',assets:[other]}]}),expected);
  }
 });
 test('power search recognizes step-up and step-down without conflating exact charger numbers',()=>{
