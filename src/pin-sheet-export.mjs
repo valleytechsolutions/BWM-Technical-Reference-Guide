@@ -56,7 +56,7 @@ const style = '@page{margin:14mm}*{box-sizing:border-box}body{max-width:900px;ma
  + 'tr{break-inside:avoid}th,td{padding:8px 10px;vertical-align:top;border-bottom:1px solid #c4d6da}thead{color:#fff;background:#183449}thead th:first-child{width:18%}thead th:nth-child(2){width:31%}tbody tr:nth-child(even){background:#eef5f6}'
  + 'code{font:bold 1em/1.35 ui-monospace,monospace;color:#00655f}.rail{color:#ad2634}.ground{color:#162a3e}.nc{color:#5b6171}footer{border-top:2px solid #08776e;padding-top:14px}'
  + '@media screen and (max-width:540px){body{font-size:14px;padding:10px}th,td{padding:6px 4px}thead th:first-child{width:23%}}'
- + '@media print{body{font-size:10pt;padding:0}header{padding:6pt 0}h1{font-size:16pt}.notice{padding:4pt 8pt}'
+ + '.paper{display:none}@media print{.paper{display:table-row;font-size:9pt}body{font-size:10pt;padding:0}header{padding:6pt 0}h1{font-size:16pt}.notice{padding:4pt 8pt}'
  + 'thead{display:table-header-group;color:#162a3e;background:white;border-top:2px solid #08776e}th,td{padding:4pt 6pt}'
  + 'figure{margin:8pt auto}img{max-height:160mm}figure+figure,figure+section{break-before:page}figure+figure img{max-height:205mm}}';
 
@@ -67,7 +67,8 @@ export async function pinSheetHtml(record, groups, {missing=false, read}={}) {
   const tables = groups.map(g => '<section><div><h2>' + escape(g.name) + '</h2><p>' +
     escape([g.scope, g.orientation].filter(Boolean).join(' ')) + '</p><small>' +
     [escape(g.review), cite(g.source)].filter(Boolean).join(' · ') +
-    '</small></div><table><thead><tr><th>Position</th><th>Label</th><th>Function / notes</th></tr></thead><tbody>' +
+    '</small></div><table><thead><tr><th>Position</th><th>Label</th><th>Function / notes</th></tr>' +
+    '<tr class="paper"><th colspan="3">' + escape([record.name, g.name].filter(Boolean).join(' · ')) + '</th></tr></thead><tbody>' +
     g.pins.map(p => '<tr><th scope="row">' + escape(p.position) + '</th><td><code class="' + pinTone(p.label) + '">' +
       escape(p.label) + '</code></td><td>' + escape(p.purpose || 'See source drawing') +
       (p.notes ? '<small>' + escape(p.notes) + '</small>' : '') + '</td></tr>').join('') +

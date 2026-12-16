@@ -20,6 +20,7 @@ test('a printable pin list preserves source order, scope and review with one ver
   assert.equal(html.match(/<figure>/g).length,1);
   assert.ok(html.includes(drawing.toString('base64')));
   assert.equal(html.match(/<tbody>/g).length,2);
+  assert.equal(html.match(/<th colspan="3">R&amp;D \/ Sensor · J1<\/th>/g).length,2);
   assert.ok(html.indexOf('Entry 1') < html.indexOf('Entry 2'));
   for (const value of ['Top down','Header only','Reviewed','Return','Supply','Figure 2','CC BY 4.0','R&amp;D','4 entries'])
     assert.ok(html.includes(value));
