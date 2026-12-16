@@ -57,7 +57,8 @@ const style = '@page{margin:14mm}*{box-sizing:border-box}body{max-width:900px;ma
  + 'code{font:bold 1em/1.35 ui-monospace,monospace;color:#00655f}.rail{color:#ad2634}.ground{color:#162a3e}.nc{color:#5b6171}footer{border-top:2px solid #08776e;padding-top:14px}'
  + '@media screen and (max-width:540px){body{font-size:14px;padding:10px}th,td{padding:6px 4px}thead th:first-child{width:23%}}'
  + '.paper{display:none}@media print{.paper{display:table-row;font-size:9pt}body{font-size:10pt;padding:0}header{padding:6pt 0}h1{font-size:16pt}.notice{padding:4pt 8pt}'
- + 'thead{display:table-header-group;color:#162a3e;background:white;border-top:2px solid #08776e}th,td{padding:4pt 6pt}'
+ + 'thead{display:table-header-group;color:#162a3e;background:white;border-top:2px solid #08776e}th,td{padding:3.5pt 6pt}'
+ + 'section{margin:14px 0}footer{padding-top:7px;break-inside:avoid}tbody tr:last-child{break-before:avoid}'
  + 'figure{margin:8pt auto}img{max-height:160mm}figure+figure,figure+section{break-before:page}figure+figure img{max-height:205mm}}';
 
 export async function pinSheetHtml(record, groups, {missing=false, read}={}) {
