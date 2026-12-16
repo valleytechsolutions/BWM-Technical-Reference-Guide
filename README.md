@@ -21,9 +21,19 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.19/Black-Wire-0.16.19-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.20/Black-Wire-0.16.20-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## Board layouts and pin labels / 0.16.20
+
+This update gives 287 existing listings their first physical connector map in the guide. The 267 distinct physical pinout drawings are original Black Wire vector sheets, available offline. Some listings share a drawing and some boards have several connectors.
+
+The update adds 818 connector tables with 9,781 labeled positions across the listings. It also links 44 model datasheets covering 47 Seeed Studio and Guition listings. Manuals, component sheets and schematics are tracked separately. There are 1,146 listings awaiting a physical diagram and 3,594 awaiting a board or module datasheet.
+
+Open Pin sheet and choose Save pin sheet to keep a printable HTML copy. It includes all available labels, even when you search for a single signal. The sheet keeps orientation notes, review limits and source links. Matching Black Wire vector drawings are included when available and verified. Entry numbers may differ from physical pin numbers.
+
+The maker gallery now shows a shared Black Wire drawing once when both a module and its linked board include identical copies. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/board-layouts-and-pin-labels/).
 
 ## Connector maps and board manuals / 0.16.19
 

@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {CircuitBoard, Minus, Plus, X} from 'lucide-react';
+import {CircuitBoard, Download, Minus, Plus, X} from 'lucide-react';
+import {libraryURL} from './runtime.mjs';
+import {pinSheetHtml, pinSheetName} from './pin-sheet-export.mjs';
 import {loadPinConnectors} from './pin-data.mjs';
 import {pinGroups,filterPinGroups,pinTone} from './pin-sheet.mjs';
 import './pin-sheet.css';
@@ -19,6 +21,8 @@ function PinSheetDialog({record, SourceLink, openFile, dismiss}) {
   const [transcription,setTranscription] = useState(record.pinConnectors);
   const [query,setQuery] = useState('');
   const [size,setSize] = useState(1);
+  const [saving,setSaving] = useState(false);
+  const [saveError,setSaveError] = useState(false);
   const [loading,setLoading] = useState(Boolean(record.pinCount && !record.pinConnectors));
   useEffect(() => {
     const dialog=ref.current;
@@ -34,6 +38,27 @@ function PinSheetDialog({record, SourceLink, openFile, dismiss}) {
   const read=transcription?.connectors?.reduce((n,c)=>n+c.pins.length,0) || 0;
   const shown=all.filter(g=>g.file).reduce((n,g)=>n+g.pins.length,0);
   const missing=!loading && (Number(record.pinCount || read)>shown || Boolean(transcription?.pending?.length));
+  async function saveSheet() {
+    setSaving(true);
+    setSaveError(false);
+    try {
+      const html = await pinSheetHtml(record, all, {missing, read: async file => {
+        const response = await fetch(libraryURL(file), {signal: AbortSignal.timeout(12000)});
+        if (!response.ok) throw Error('Missing local drawing');
+        return response.arrayBuffer();
+      }});
+      const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = pinSheetName(record);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
+  }
   return <dialog className="gpio-reader" ref={ref} aria-label={record.name+' pin sheet'} onCancel={e=>{e.preventDefault();e.stopPropagation();dismiss();}}>
     <header>
       <div><small>{record.brand} · {record.revision || 'Check revision'}</small><h2>{record.name}</h2></div>
@@ -48,6 +73,11 @@ function PinSheetDialog({record, SourceLink, openFile, dismiss}) {
       {loading && <p role="status">Opening pin labels…</p>}
       {missing && <p role="alert">Some pin labels are unavailable. Check the source drawing for the missing connections.</p>}
       {all.length>0 && <p role="status">{rows} {rows===1?'entry':'entries'} · Match the hardware revision and check signal voltage before wiring.</p>}
+      {!loading && all.length>0 && <div className="gpio-export">
+        <button className="sheet-trigger" type="button" disabled={saving} onClick={saveSheet}><Download size={16}/>{saving?'Preparing…':'Save pin sheet'}</button>
+        <span>Printable HTML · Includes all available labels, even when filtered.</span>
+      </div>}
+      {saveError && <p role="alert">Could not save this sheet. Try again or open the source drawing.</p>}
       {!visible.length && !loading && all.length>0 && <p>No matching pin. <button type="button" className="text-link" onClick={()=>setQuery('')}>Clear filter</button></p>}
       {visible.map((g,i)=><section key={i}>
         <h3>{g.name}</h3><p>{g.scope} {g.orientation}</p>
