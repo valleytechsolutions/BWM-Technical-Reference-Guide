@@ -10,12 +10,16 @@ const base=process.env.BLACKWIRE_BASE_PATH||'/';
 if(!/^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(base))throw new Error('BLACKWIRE_BASE_PATH must be / or a slash-terminated path such as /bwm-guide/.');
 const out=path.join(root,'web-release');
 await build({root,mode:'web',base,build:{outDir:out,emptyOutDir:true}});
-const manifest=JSON.parse(await fs.readFile(path.join(root,'library/manifest.json'),'utf8'));
-await mapLibraryFiles([...new Set([...manifest,'manifest.json'])],async rel=>{
+// The web viewer uses the split catalog at the site root. Keep the full
+// ingestion catalog in the offline collection, where it has no Pages size cap.
+const sourceManifest=JSON.parse(await fs.readFile(path.join(root,'library/manifest.json'),'utf8'));
+const manifest=sourceManifest.filter(name=>name!=='catalog.json'&&name!=='manifest.json');
+await mapLibraryFiles([...new Set(manifest)],async rel=>{
  if(typeof rel!=='string'||rel.includes('\\')||rel.includes(':')||rel.split('/').some(p=>!p||p==='..'||p==='.')||path.isAbsolute(rel))throw new Error('Unsafe library path');
  const destination=path.join(out,'library',rel);await fs.mkdir(path.dirname(destination),{recursive:true});
  await fs.copyFile(path.join(root,'library',rel),destination);
 });
+await fs.writeFile(path.join(out,'library/manifest.json'),JSON.stringify(manifest)+'\n');
 // Same split as public/: the first load stays small; the breadboard fetches pin lists when opened.
 {const {splitCatalog,PIN_FILE}=await import('./catalog-split.mjs');const split=splitCatalog(JSON.parse(await fs.readFile(path.join(root,'library/catalog.json'),'utf8')));
 await fs.writeFile(path.join(out,'catalog.json'),JSON.stringify(split.catalog));await fs.writeFile(path.join(out,PIN_FILE),JSON.stringify(split.pins));}
