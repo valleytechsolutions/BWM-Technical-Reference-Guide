@@ -13,6 +13,19 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const link=(url,label)=>`<a href="${escape(referenceSourceURL(url))}">${escape(label)}</a>`;
 const list=(items,ordered=false)=>{const tag=ordered?'ol':'ul';return `<${tag}>${items.map(s=>`<li>${escape(s)}</li>`).join('')}</${tag}>`;};
+const plannerExamples = [
+ ['cc1101-sma', 'CC1101 radio'], ['nrf24', 'nRF24L01+ radio'],
+ ['oled-091', 'I²C OLED'], ['ips-154', 'SPI IPS display']
+];
+function plannerSection(base, formatLink) {
+ const route = base + '?tab=planner';
+ const open = formatLink(route, 'Open the wiring planner');
+ const examples = plannerExamples.map(([id, label]) => formatLink(`${route}&host=esp32&module=${id}`, label)).join(' · ');
+ return [
+  `${open} to match a supported board with one 3.3 V module. Zoom in to read the host pin labels and signal names. Use the checklist as you wire. Check the linked sources before applying power. These plans cover the exact variants shown and have not been bench tested.`,
+  `ESP32 examples · ${examples}`
+ ];
+}
 
 export async function buildWiki(out,base='/') {
  const catalog=restoreAssetNotes(JSON.parse(await fs.readFile('public/catalog.json','utf8')));
@@ -28,7 +41,8 @@ export async function buildWiki(out,base='/') {
  };
  const cards=items=>`<div class="wiki-grid">${items.map(({url,title,description})=>`<a class="wiki-card" href="${escape(referenceSourceURL(url))}"><h2>${escape(title)} <span aria-hidden="true">↗</span></h2><p>${escape(description)}</p></a>`).join('')}</div>`;
  await page('wiki/','The maker reference wiki','Find a reference, understand its limits and get back to building. Guides and catalog directories you can read without opening the app.',cards([{url:base+'wiki/wiring/',title:'Wiring & protocols',description:'Connection diagrams for Ethernet, telephone jacks, serial buses, debugging and RFID/NFC.'},...articles.map(a=>({...a,url:base+'wiki/'+a.slug+'/'}))])+`<h2>Browse the catalog</h2>`+cards([{url:base+'wiki/boards/',title:'Board & device directory',description:`${catalog.boards.length.toLocaleString('en-US')} board and device listings, grouped by family, with documentation status.`},{url:base+'wiki/modules/',title:'Displays, sensors & modules',description:`${catalog.makerParts.length} maker records, grouped by purpose, including power and charging.`}])+`<p class="note">These counts include family records and documentation gaps. They are not a count of fully verified pinouts. ${link(base+'wiki/coverage-and-sources/','Read the coverage policy')}.</p>`);
- await page('wiki/wiring/','Wiring & protocols','Connection diagrams, signal tables and practical checks. Each guide states its scope and original sources.',cards((catalog.wiringGuides||[]).map(g=>({url:base+'wiki/wiring/'+g.id+'/',title:g.name,description:g.summary})))+`<p class="note">Original Black Wire diagrams explain connections. They are not additional physical board pinouts or independent electrical certifications.</p>`,'CollectionPage');
+ const planner = plannerSection(base, link).map(text => `<p>${text}</p>`).join('');
+ await page('wiki/wiring/','Wiring & protocols','Connection diagrams, signal tables and practical checks. Each guide states its scope and original sources.',planner+cards((catalog.wiringGuides||[]).map(g=>({url:base+'wiki/wiring/'+g.id+'/',title:g.name,description:g.summary})))+`<p class="note">Original Black Wire diagrams explain connections. They are not additional physical board pinouts or independent electrical certifications.</p>`,'CollectionPage');
  for(const g of catalog.wiringGuides||[])await page('wiki/wiring/'+g.id+'/',g.name,g.summary,wiringHTML(g,catalog,base));
  for(const a of articles){
   const content=a.sections.map(s=>`<section><h2>${escape(s.heading)}</h2>${s.text?`<p>${escape(s.text)}</p>`:''}${s.items?list(s.items):''}${s.steps?list(s.steps,true):''}${(s.links||[]).map(([label,url])=>`<p class="source-link">${link(url,label)} ↗</p>`).join('')}</section>`).join('');
@@ -76,10 +90,10 @@ export async function buildWikiMarkdown(out='docs/wiki') {
  const catalog=restoreAssetNotes(JSON.parse(await fs.readFile('public/catalog.json','utf8')));
  const guides=catalog.wiringGuides||[];
  for(const g of guides)await fs.writeFile(path.join(out,'wiring-'+g.id+'.md'),wiringMarkdown(g,catalog));
- await fs.writeFile(path.join(out,'Wiring.md'),`# Wiring & protocols\n\nOriginal connection diagrams, signal tables, practical checks and manufacturer sources. These guides are distinct from physical board pinouts and are not bench certifications.\n\n${guides.map(g=>`- [${g.name}](wiring-${g.id}.md) — ${g.summary}`).join('\n')}\n\n[Open the wiring desk](${site}/?tab=wiring)\n`);
+ await fs.writeFile(path.join(out,'Wiring.md'),`# Wiring & protocols\n\n${plannerSection(site + '/', (url, label) => `[${label}](${url})`).join('\n\n')}\n\n## Protocol guides\n\nOriginal connection diagrams, signal tables, practical checks and manufacturer sources. These guides are distinct from physical board pinouts and are not bench certifications.\n\n${guides.map(g=>`- [${g.name}](wiring-${g.id}.md) — ${g.summary}`).join('\n')}\n\n[Open the wiring desk](${site}/?tab=wiring)\n`);
  for(const a of articles){
   const text=`# ${a.title}\n\n${a.description}\n\n`+a.sections.map(s=>`## ${s.heading}\n\n${s.text?s.text+'\n\n':''}${(s.items||s.steps||[]).map((t,i)=>(s.steps?`${i+1}. `:'- ')+t).join('\n')}${(s.items||s.steps)?'\n\n':''}${(s.links||[]).map(([t,u])=>`[${t}](${u})`).join(' · ')}`).join('\n\n')+`\n\n[Read the public wiki](${site}/wiki/${a.slug}/) · [Open the guide](${site}/)\n`;
   await fs.writeFile(path.join(out,a.slug+'.md'),text);
  }
- await fs.writeFile(path.join(out,'Home.md'),`# The Black Wire Maker's Technical Reference Guide\n\nBoard pinouts, manufacturer source files and power data. Every reference keeps its source, revision and review status.\n\n[Open the guide](${site}/) · [Public reference wiki](${site}/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)\n\n- [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.\n${articles.map(a=>`- [${a.title}](${a.slug}.md) — ${a.description}`).join('\n')}\n\n[Board directory](${site}/wiki/boards/) · [Displays, sensors & modules](${site}/wiki/modules/)\n\nFirst Edition / 2026. Coverage includes incomplete and family records; see the coverage policy.\n`);
+ await fs.writeFile(path.join(out,'Home.md'),`# The Black Wire Maker's Technical Reference Guide\n\nBoard pinouts, manufacturer source files and power data. Every reference keeps its source, revision and review status.\n\n[Open the guide](${site}/) · [Public reference wiki](${site}/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)\n\n- [Wiring planner](${site}/?tab=planner) — Match one board to one module and check the wiring pin by pin.\n- [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.\n${articles.map(a=>`- [${a.title}](${a.slug}.md) — ${a.description}`).join('\n')}\n\n[Board directory](${site}/wiki/boards/) · [Displays, sensors & modules](${site}/wiki/modules/)\n\nFirst Edition / 2026. Coverage includes incomplete and family records; see the coverage policy.\n`);
 }

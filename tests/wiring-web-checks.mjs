@@ -35,5 +35,20 @@ export async function checkWiring(page,url,catalog,expect){
   await page.getByRole('button',{name:'Zoom wiring diagram in',exact:true}).click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.getByRole('button',{name:'Fit wiring diagram',exact:true}).click();
+  await page.goto(url+'?tab=planner&host=esp32&module=cc1101-sma');
+  await expect(page.locator('.wp-stage [data-wire="gdo0"]')).toContainText('GPIO26');
+  await expect(page.locator('.wp-stage [data-wire="gdo0"]')).toContainText('3 · GDO0');
+  await page.locator('.wp-lines input').first().check();
+  await page.locator('.wp-pickers select').last().selectOption('oled-091');
+  await expect(page.locator('.wp-lines input:checked')).toHaveCount(0);
+  await expect(page.locator('.wp-lines label')).toHaveCount(4);
+  await expect(page.locator('.wp-stage [data-wire="sda"]')).toContainText('GPIO21');
+  await expect(page.locator('.wp-stage [data-wire="scl"]')).toContainText('GPIO22');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.reload();
+  await expect(page.locator('.wp-pickers select').last()).toHaveValue('oled-091');
+  await page.goto(url+'?tab=planner&host=unlisted&module=oled-091');
+  await expect(page.locator('.wp-stop')).toContainText('Select both exact models');
+  await expect(page.locator('.wp-stage')).toHaveCount(0);
  }finally{await page.setViewportSize(oldViewport);}
 }

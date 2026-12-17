@@ -4,6 +4,7 @@ Board pinouts, manufacturer source files and power data. Every reference keeps i
 
 [Open the guide](https://valleytech-black-wire-guide.pages.dev/) · [Public reference wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)
 
+- [Wiring planner](https://valleytech-black-wire-guide.pages.dev/?tab=planner) — Match one board to one module and check the wiring pin by pin.
 - [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.
 - [Cardputer Zero and GPIO headers](cardputer-zero-and-gpio-headers.md) — First Edition / 2026 · Digital collection 2026.12.16
 - [GPIO headers and board pads](gpio-headers-and-board-pads.md) — First Edition / 2026 · Digital collection 2026.12.15

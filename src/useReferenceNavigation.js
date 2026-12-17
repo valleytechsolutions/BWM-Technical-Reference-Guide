@@ -16,7 +16,7 @@ export default function useReferenceNavigation(stage,zoom,setZoom,{enabled=true,
  },[zoom]);
  useEffect(()=>{
   const node=stage.current;if(!node||!enabled||!setZoom)return;
-  const points=new Map();let pinch=null,lastTap=null,gestureZoom=1,safariGesture=false;
+  const points=new Map();let pinch=null,lastTap=null,lastTouchZoom=null,gestureZoom=1,safariGesture=false;
   const content=()=>node.querySelector('[data-zoom-content]');
   function zoomAt(value,clientX,clientY){
    const target=clampZoom(value),r=content()?.getBoundingClientRect();
@@ -49,7 +49,7 @@ export default function useReferenceNavigation(stage,zoom,setZoom,{enabled=true,
   function end(e){
    const p=points.get(e.pointerId);if(!p)return;
    if(e.type==='pointerup'&&e.pointerType==='touch'&&!p.moved&&performance.now()-p.time<300){
-    if(lastTap&&performance.now()-lastTap.time<350&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<30){zoomAt(current.current>1.05?1:2,p.x,p.y);lastTap=null;}
+    if(lastTap&&performance.now()-lastTap.time<350&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<30){lastTouchZoom={time:performance.now(),x:p.x,y:p.y};zoomAt(current.current>1.05?1:2,p.x,p.y);lastTap=null;}
     else lastTap={x:p.x,y:p.y,time:performance.now()};
    }
    points.delete(e.pointerId);pinch=null;
@@ -60,7 +60,12 @@ export default function useReferenceNavigation(stage,zoom,setZoom,{enabled=true,
    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?node.clientHeight:1);
    zoomAt(current.current*Math.exp(-Math.max(-300,Math.min(300,delta))*.008),e.clientX,e.clientY);
   }
-  function doubleClick(e){e.preventDefault();zoomAt(current.current>1.05?1:2,e.clientX,e.clientY);}
+  function doubleClick(e){
+   e.preventDefault();
+   // Some browsers follow a touch double-tap with a compatibility dblclick.
+   if(lastTouchZoom&&performance.now()-lastTouchZoom.time<450&&Math.hypot(e.clientX-lastTouchZoom.x,e.clientY-lastTouchZoom.y)<32)return;
+   zoomAt(current.current>1.05?1:2,e.clientX,e.clientY);
+  }
   function key(e){
    if(e.target!==node||e.ctrlKey||e.metaKey||e.altKey)return;
    if(!['+','=','-','0'].includes(e.key))return;e.preventDefault();

@@ -5,6 +5,8 @@ import {matchBundledDiagrams} from './diagram-files.mjs';
 import {restoreAssetNotes} from './asset-notes.mjs';
 import MakersView from './MakersView.jsx';
 import WiringView from './WiringView.jsx';
+import WiringPlanner,{initialPair} from './WiringPlanner.jsx';
+import {hosts} from './wiring-planner.mjs';
 import {searchMakerParts} from './maker-search.mjs';
 import './makers.css';
 import DevicesView from './DevicesView.jsx';
@@ -12,7 +14,7 @@ import LicenseNotices from './LicenseNotices.jsx';
 import DesktopMaintenance from './DesktopMaintenance.jsx';
 import React,{useEffect,useMemo,useRef,useState,useDeferredValue} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Search,ArrowUpRight,ArrowRight,ArrowLeft,Bookmark,BookOpen,Zap,Wifi,SlidersHorizontal,Grid2X2,List,ChevronDown,ChevronRight,X,Plus,Minus,RotateCw,Maximize2,Download,ExternalLink,FileText,Image as ImageIcon,Info,Check,AlertTriangle,FolderOpen,Battery,Calculator,Trash2,Upload,Settings2,FlaskConical,Command,Menu,Clock,Layers,ShieldCheck,CircuitBoard,Heart} from 'lucide-react';
+import {Search,ArrowUpRight,ArrowRight,ArrowLeft,Bookmark,BookOpen,Zap,Wifi,SlidersHorizontal,Grid2X2,List,ChevronDown,ChevronRight,X,Plus,Minus,RotateCw,Maximize2,Download,ExternalLink,FileText,Image as ImageIcon,Info,Check,AlertTriangle,FolderOpen,Battery,Calculator,Trash2,Upload,Settings2,FlaskConical,Command,Menu,Clock,Layers,ShieldCheck,CircuitBoard,Cable,Heart} from 'lucide-react';
 import {normalize,searchBoards,validateMeasurement,validateBackup,validateSavedWorkbench,canonicalReferenceType} from './domain.mjs';
 import './styles.css';
 import './professional.css';
@@ -43,8 +45,12 @@ function App(){
  const [maintenance,setMaintenance]=useState(null);
  const refreshMaintenance=async()=>{if(window.blackwire?.maintenance)setMaintenance(await window.blackwire.maintenance());};
  useEffect(()=>{if(!window.blackwire?.maintenance)return;refreshMaintenance().catch(()=>{});const timer=setInterval(()=>refreshMaintenance().catch(()=>{}),1500);return()=>clearInterval(timer);},[]);
- const [catalog,setCatalog]=useState(null),[loadError,setLoadError]=useState(''),[tab,setTab]=useState(()=>['devices','makers','wiring','breadboard'].includes(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'library');
+ const [catalog,setCatalog]=useState(null),[loadError,setLoadError]=useState(''),[tab,setTab]=useState(()=>['devices','makers','wiring','planner','breadboard'].includes(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'library');
  const [query,setQuery]=useState(''),[brand,setBrand]=useState(''),[processor,setProcessor]=useState(''),[family,setFamily]=useState(''),[architecture,setArchitecture]=useState(''),[kind,setKind]=useState(''),[scope,setScope]=useState('all');
+ const [pair,setPair]=useState(initialPair);
+ function openPlanner(host='',module=''){
+  setSelected(null);setPair([host,module]);setQuery('');navigate('planner');
+ }
  const [globalPart,setGlobalPart]=useState(null),[globalGuide,setGlobalGuide]=useState(null),[breadboardRequest,setBreadboardRequest]=useState(null);
  function addToBreadboard(record,kind='board'){setSelected(null);setBreadboardRequest({record,kind});navigate('breadboard');}
  const [view,setView]=useState('grid'),[limit,setLimit]=useState(30),[selected,setSelected]=useState(null),[filters,setFilters]=useState(false),[sidebarOpen,setSidebarOpen]=useState(false);
@@ -68,11 +74,11 @@ function App(){
  const makerMatches=useMemo(()=>tab==='library'&&deferredQuery.trim()?searchMakerParts(catalog?.makerParts||[],{query:deferredQuery}):[],[catalog,deferredQuery,tab]);
  function clearFilters(){setQuery('');setBrand('');setProcessor('');setFamily('');setArchitecture('');setKind('');setScope('all');}
  function quickFilter(value){clearFilters();setTab('library');if(['CYD','SBC','FPGA','Expansion'].includes(value))setFamily(value);else setProcessor(value);}
- function navigate(value){setTab(value);setSidebarOpen(false);if(webEdition){const url=new URL(location.href);if(['devices','makers','wiring','breadboard'].includes(value))url.searchParams.set('tab',value);else url.searchParams.delete('tab');if(value!=='makers')url.searchParams.delete('part');if(value!=='wiring')url.searchParams.delete('guide');if(value==='breadboard')url.searchParams.delete('board');history.replaceState(null,'',url);}}
+ function navigate(value){setTab(value);setSidebarOpen(false);if(webEdition){const url=new URL(location.href);if(['devices','makers','wiring','planner','breadboard'].includes(value))url.searchParams.set('tab',value);else url.searchParams.delete('tab');if(value!=='makers')url.searchParams.delete('part');if(value!=='wiring')url.searchParams.delete('guide');if(value==='breadboard'||value==='planner')url.searchParams.delete('board');if(value!=='planner'){url.searchParams.delete('host');url.searchParams.delete('module');}history.replaceState(null,'',url);}}
  const activeFilters=[brand,processor,architecture,family&&familyLabel(family),kind&&shortType(kind),scope==='reviewed'?'Reviewed only':scope==='source'?'Source files only':''].filter(Boolean);
  if(loadError)return <div className="fatal"><BrandMark alt="Black Wire"/><h1>The reference library could not load.</h1><p>{loadError}</p><p>{webEdition?'Check your connection and reload the guide.':'Reopen Black Wire. If this continues, download the latest installer from the official releases page.'}</p><button onClick={()=>location.reload()}>Try again</button></div>;
  if(!catalog)return <div className="loading-screen"><BrandMark alt="Black Wire"/><div className="loading-line"/><p>Opening your workbench…</p></div>;
- const sectionName=tab==='breadboard'?'Breadboard maker':tab==='updates'?'Updates & offline library':tab==='wiring'?'Wiring & protocols':tab==='power'?'Power desk':tab==='devices'?'Devices & IoT':tab==='makers'?'Displays & modules':tab==='about'?'About':tab==='saved'?'Saved boards':'Board library';
+ const sectionName=tab==='planner'?'Wiring planner':tab==='breadboard'?'Breadboard maker':tab==='updates'?'Updates & offline library':tab==='wiring'?'Wiring & protocols':tab==='power'?'Power desk':tab==='devices'?'Devices & IoT':tab==='makers'?'Displays & modules':tab==='about'?'About':tab==='saved'?'Saved boards':'Board library';
  return <div className="app-shell">
   <aside className={'sidebar '+(sidebarOpen?'is-open':'')}>
    <button className="brand-block" onClick={()=>{clearFilters();navigate('library');}} aria-label="Black Wire home"><span className="logo-tile"><BrandMark/></span><span className="wordmark">Black Wire<span>Maker's Technical Reference</span></span></button>
@@ -81,6 +87,7 @@ function App(){
     <button className={tab==='library'?'active':''} onClick={()=>navigate('library')}><BookOpen size={19}/>Board library<span className="nav-count">{number(available.length)}</span></button>
     <button className={tab==='devices'?'active':''} onClick={()=>navigate('devices')}><Wifi size={19}/>Devices & IoT<span className="nav-count">{number(available.filter(b=>b.device).length)}</span></button>
     <button className={tab==='makers'?'active':''} onClick={()=>navigate('makers')}><Layers size={19}/>Displays & modules<span className="nav-count">{number(catalog.stats.makerRecords||0)}</span></button>
+    <button className={tab==='planner'?'active':''} onClick={()=>navigate('planner')}><Cable size={19}/>Wiring planner<span className="new-dot"/></button>
     <button className={tab==='wiring'?'active':''} onClick={()=>navigate('wiring')}><BookOpen size={19}/>Wiring & protocols<span className="nav-count">{number(catalog.wiringGuides?.length||0)}</span></button>
     <button className={tab==='breadboard'?'active':''} onClick={()=>navigate('breadboard')}><CircuitBoard size={19}/>Breadboard maker<span className="new-dot"/></button>
     <button className={tab==='power'?'active':''} onClick={()=>navigate('power')}><Zap size={19}/>Power desk<span className="new-dot"/></button>
@@ -109,8 +116,9 @@ function App(){
       {matches.length>limit&&<div className="load-more"><button className="secondary-button" onClick={()=>setLimit(limit+30)}>Show 30 more<ChevronDown size={17}/></button><span>Showing {limit} of {number(matches.length)}</span></div>}
      </section>
     </>}
-    {tab==='wiring'&&<WiringView catalog={catalog} query={deferredQuery} setQuery={setQuery} requestedGuide={globalGuide} onRequestedGuideHandled={()=>setGlobalGuide(null)} openPart={p=>{navigate('makers');setGlobalPart(p);}} SourceLink={SourceLink}/>}
-    {tab==='makers'&&<MakersView onAddToBreadboard={record=>addToBreadboard(record,'maker')} requestedPart={globalPart} onRequestedPartHandled={()=>setGlobalPart(null)} catalog={catalog} query={deferredQuery} setQuery={setQuery} openBoard={setSelected} SourceLink={SourceLink}/>}
+    {tab==='planner'&&<WiringPlanner pair={pair} setPair={setPair} catalog={catalog} SourceLink={SourceLink} openBoard={setSelected} openPart={p=>{navigate('makers');setGlobalPart(p);}} onProtocols={()=>{setQuery('');navigate('wiring');}}/>}
+    {tab==='wiring'&&<WiringView openPlanner={()=>navigate('planner')} catalog={catalog} query={deferredQuery} setQuery={setQuery} requestedGuide={globalGuide} onRequestedGuideHandled={()=>setGlobalGuide(null)} openPart={p=>{navigate('makers');setGlobalPart(p);}} SourceLink={SourceLink}/>}
+    {tab==='makers'&&<MakersView openPlanner={openPlanner} onAddToBreadboard={record=>addToBreadboard(record,'maker')} requestedPart={globalPart} onRequestedPartHandled={()=>setGlobalPart(null)} catalog={catalog} query={deferredQuery} setQuery={setQuery} openBoard={setSelected} SourceLink={SourceLink}/>}
     {tab==='devices'&&<DevicesView catalog={catalog} query={deferredQuery} favorites={favorites} toggleFavorite={toggleFavorite} open={setSelected} BoardCard={BoardCard} SourceLink={SourceLink}/>}
     {tab==='breadboard'&&<React.Suspense fallback={<p>Opening the circuit workspace…</p>}><BreadboardView catalog={catalog} requestedDevice={breadboardRequest} onDeviceHandled={()=>setBreadboardRequest(null)} onOpenReference={(id,kind)=>{if(kind==='maker'){const record=catalog.makerParts.find(p=>p.id===id);if(record){setGlobalPart(record);navigate('makers');}else notify('This device is no longer in the current catalog.');}else{const board=catalog.boards.find(b=>b.id===resolveBoardId(id,catalog.boardIdAliases));if(board)setSelected(board);else notify('This board is no longer in the current catalog.');}}}/></React.Suspense>}
     {tab==='power'&&<PowerDesk profiles={catalog.power} boards={catalog.boards} query={query} selectedId={powerSelection} setSelectedId={setPowerSelection} measurements={workbench.measurements} setMeasurements={next=>setWorkbench(s=>({...s,measurements:typeof next==='function'?next(s.measurements):next}))} openBoard={setSelected} notify={notify}/>}
@@ -118,7 +126,7 @@ function App(){
     <footer className="main-footer colophon"><div className="colophon-brand"><BrandMark alt=""/><div><b>Black Wire Maker's Technical Reference Guide</b><span>Collection {collectionId(catalog.edition)} · App v{appVersion} · Every reference keeps its source, revision and review status.</span></div></div><div className="colophon-meta"><SourceLink url="https://www.patreon.com/valleytechsolutions">Support on Patreon</SourceLink><SourceLink url="https://www.youtube.com/@Valleytechsolutions">Valleytech Solutions</SourceLink><SourceLink url="https://espterminator.com/">ESPTerminator</SourceLink></div></footer>
    </main>
   </div>
-  {selected&&<BoardDialog onAddToBreadboard={addToBreadboard} board={selected} profiles={catalog.power.filter(p=>p.boardIds.includes(selected.id))} favorite={favorites.includes(selected.id)} toggleFavorite={toggleFavorite} close={()=>setSelected(null)} onPower={id=>{setSelected(null);setPowerSelection(id);setQuery('');setTab('power');}} notify={notify}/>}
+  {selected&&<BoardDialog openPlanner={openPlanner} onAddToBreadboard={addToBreadboard} board={selected} profiles={catalog.power.filter(p=>p.boardIds.includes(selected.id))} favorite={favorites.includes(selected.id)} toggleFavorite={toggleFavorite} close={()=>setSelected(null)} onPower={id=>{setSelected(null);setPowerSelection(id);setQuery('');setTab('power');}} notify={notify}/>}
   {toast&&<div className="toast" role="status"><Info size={18}/><span>{toast}</span><button className="icon-button" aria-label="Dismiss notification" onClick={()=>setToast('')}><X size={16}/></button></div>}
  </div>;
 }
@@ -129,7 +137,7 @@ function BoardCard({board:b,favorite,toggleFavorite,open}){
  return <article className="board-card"><div className="board-image" onClick={open}><button className={'bookmark-button '+(favorite?'bookmarked':'')} onClick={e=>{e.stopPropagation();toggleFavorite(b.id);}} aria-label={(favorite?'Unsave ':'Save ')+b.name} aria-pressed={favorite}><Bookmark size={18} fill={favorite?'currentColor':'none'}/></button><button className="image-open" onClick={e=>{e.stopPropagation();open();}} aria-label={'View '+b.name+' references'}>{b.preview?<img loading="lazy" src={libraryURL(b.preview)} alt={b.name+' reference preview'}/>:<span className="no-preview"><FileText size={34}/><span>{!b.assets.length&&diagrams.length?'Online diagram':'Reference sheets'}</span></span>}</button><span className={'image-badge '+(!b.pinouts?'subtle':'')}><span/>{badge}</span></div><div className="board-card-body"><div className="card-brand">{b.brand}</div>{b.lifecycle?.status==='pre-release'&&<span className="partial-label">Pre-release hardware</span>}<button className="card-title" onClick={open}>{b.name}<ArrowUpRight size={17}/></button><div className="card-description">{b.processor||familyLabel(b.family)}</div><div className="card-meta"><span><Layers size={13}/>{b.assets.length} {diagrams.length?'saved ':''}reference{b.assets.length===1?'':'s'}{diagrams.length>0&&<> · {diagrams.length} online</>}</span>{b.partial?<span className="partial-label">Partial map</span>:b.scope==='source'?<span>Review pending</span>:<span className="reviewed-label"><Check size={12}/>Source recorded</span>}</div></div></article>;}
 function Empty({icon,title,text,action}){return <div className="empty-state">{icon}<h3>{title}</h3><p>{text}</p>{action}</div>;}
 
-function BoardDialog({board:input,profiles,favorite,toggleFavorite,close,onPower,notify,onAddToBreadboard}){
+function BoardDialog({openPlanner,board:input,profiles,favorite,toggleFavorite,close,onPower,notify,onAddToBreadboard}){
  const b={...input,...boardReferenceSummary(input),assets:orderedAssets(input.assets)};
  const ref=useRef(null),stage=useRef(null),[assetId,setAssetId]=useState(b.assets[0]?.id),[zoom,setZoom]=useState(1),[rotation,setRotation]=useState(0),[imageError,setImageError]=useState(false),[details,setDetails]=useState(false);
  const a=b.assets.find(a=>a.id===assetId)||b.assets[0];const raster=['png','jpg','jpeg','webp','gif','svg'].includes(a?.extension)&&!a?.previewError;
@@ -139,7 +147,8 @@ function BoardDialog({board:input,profiles,favorite,toggleFavorite,close,onPower
  async function save(){try{if(window.blackwire){await window.blackwire.saveAsset(a.file,b.name+' - '+a.label);}else{const link=document.createElement('a');link.href=libraryURL(a.file);link.download=b.name+' - '+a.label+'.'+a.extension;link.click();}}catch(e){notify(e.message);}}
  useReferenceNavigation(stage,zoom,setZoom,{enabled:raster,resetKey:assetId});
  const hasDiagrams=onlineDiagrams(b).length>0;
- const header=<div className="dialog-header"><div><span className="eyebrow">{b.brand} / {b.processor||familyLabel(b.family)}</span><h2>{b.name}</h2></div><div><button className="secondary-button" onClick={()=>onAddToBreadboard(b)}><CircuitBoard size={16}/>Add to breadboard</button><button className={'secondary-button '+(favorite?'is-saved':'')} onClick={()=>toggleFavorite(b.id)}><Bookmark size={16} fill={favorite?'currentColor':'none'}/>{favorite?'Saved':'Save board'}</button>{webEdition&&<a className="secondary-button board-permalink" href={appAsset('index.html')+'?board='+encodeURIComponent(b.id)} target="_blank" rel="noreferrer">Board link<ExternalLink size={14}/></a>}<button className="icon-button close-dialog" aria-label="Close board" onClick={close}><X size={23}/></button></div></div>;
+ const wiringHost=hosts.find(x=>x.record===b.id);
+ const header=<div className="dialog-header"><div><span className="eyebrow">{b.brand} / {b.processor||familyLabel(b.family)}</span><h2>{b.name}</h2></div><div><>{wiringHost&&<button className="secondary-button" onClick={()=>openPlanner(wiringHost.id)}><Cable size={16}/>Plan wiring</button>}</><button className="secondary-button" onClick={()=>onAddToBreadboard(b)}><CircuitBoard size={16}/>Add to breadboard</button><button className={'secondary-button '+(favorite?'is-saved':'')} onClick={()=>toggleFavorite(b.id)}><Bookmark size={16} fill={favorite?'currentColor':'none'}/>{favorite?'Saved':'Save board'}</button>{webEdition&&<a className="secondary-button board-permalink" href={appAsset('index.html')+'?board='+encodeURIComponent(b.id)} target="_blank" rel="noreferrer">Board link<ExternalLink size={14}/></a>}<button className="icon-button close-dialog" aria-label="Close board" onClick={close}><X size={23}/></button></div></div>;
  if(!a)return <dialog className="maker-dialog" ref={ref} aria-label={b.name+' references'}>
   {header}
   <div className="maker-dialog-inner">

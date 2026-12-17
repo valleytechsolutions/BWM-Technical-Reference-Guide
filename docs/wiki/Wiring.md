@@ -1,5 +1,11 @@
 # Wiring & protocols
 
+[Open the wiring planner](https://valleytech-black-wire-guide.pages.dev/?tab=planner) to match a supported board with one 3.3 V module. Zoom in to read the host pin labels and signal names. Use the checklist as you wire. Check the linked sources before applying power. These plans cover the exact variants shown and have not been bench tested.
+
+ESP32 examples · [CC1101 radio](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=cc1101-sma) · [nRF24L01+ radio](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=nrf24) · [I²C OLED](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=oled-091) · [SPI IPS display](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=ips-154)
+
+## Protocol guides
+
 Original connection diagrams, signal tables, practical checks and manufacturer sources. These guides are distinct from physical board pinouts and are not bench certifications.
 
 - [RJ45 / 8P8C Ethernet: T568A and T568B](wiring-ethernet-t568.md) — Match numbered contacts and twisted pairs when terminating Ethernet cable.
