@@ -5,6 +5,7 @@ Board pinouts, manufacturer source files and power data. Every reference keeps i
 [Open the guide](https://valleytech-black-wire-guide.pages.dev/) · [Public reference wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)
 
 - [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.
+- [GPIO headers and signal functions](gpio-headers-and-signal-functions.md) — First Edition / 2026 · Digital collection 2026.12.13
 - [Pin functions and connector layouts](pin-functions-and-connector-layouts.md) — First Edition / 2026 · Digital collection 2026.12.12
 - [Board layouts and pin labels](board-layouts-and-pin-labels.md) — First Edition / 2026 · Digital collection 2026.12.11
 - [Connector maps and board manuals](connector-maps-and-board-manuals.md) — First Edition / 2026 · Digital collection 2026.12.10

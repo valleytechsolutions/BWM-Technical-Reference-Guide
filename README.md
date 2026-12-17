@@ -21,9 +21,17 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.21/Black-Wire-0.16.21-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.22/Black-Wire-0.16.22-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## GPIO headers and signal functions / 0.16.22
+
+48 distinct physical pinout drawings cover 52 listings from 4 manufacturers. Find M5Stack expansion buses, Seeeduino headers, Waveshare solder pads and Espressif development kits by model. Check the labels marked reserved, shared or open before wiring.
+
+The sheets identify 1,668 positions across 87 tables, counting each listing separately. Of 4,093 listings, 1,300 still need a physical reference and 3,585 need a board or module datasheet. Cable diagrams remain supplementary.
+
+Open Pin sheet and choose Save pin sheet to keep a printable HTML copy. It includes all available labels, even when you search for a single signal. The sheet keeps orientation notes, review limits and source links. Matching Black Wire vector drawings are included when available and verified. Entry numbers may differ from physical pin numbers. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/gpio-headers-and-signal-functions/).
 
 ## Pin functions and connector layouts / 0.16.21
 
