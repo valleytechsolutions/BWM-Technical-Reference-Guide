@@ -366,4 +366,10 @@
   .mobile-board-revision{display:block;flex:none;padding:10px 17px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
   .mobile-board-revision summary{cursor:pointer}
   .mobile-board-revision p{margin:8px 0 0}
+  /* Let long hardware revisions wrap inside their tile. On short screens
+     keep the sheet viewer available and allow scrolling within the strip. */
+  .board-dialog .asset-list{align-items:flex-start;max-height:30dvh}
+  .board-dialog .asset-item{flex:0 0 min(78vw,288px);min-height:66px}
+  .board-dialog .asset-item>span{min-width:0;overflow-wrap:anywhere}
+  .board-dialog .asset-item b{line-height:1.25}
 }

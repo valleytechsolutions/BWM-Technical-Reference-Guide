@@ -87,7 +87,9 @@ try{
  await page.goto(url);await page.setViewportSize({width:390,height:844});await expect(page.getByRole('heading',{name:/Board library/})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const linkedBoard=catalog.boards.find(b=>!b.assets.length && b.documentation?.resources?.some(r=>r.physicalPinout));
  expect(linkedBoard).toBeDefined();
- for(const board of [pdfBoard,linkedBoard]){
+ const longCaptionBoard=catalog.boards.find(b=>b.assets.some(a=>a.label?.length>90));
+ expect(longCaptionBoard).toBeDefined();
+ for(const board of [pdfBoard,linkedBoard,longCaptionBoard]){
   await page.goto(url+'?board='+encodeURIComponent(board.id));
   const mobileDialog=page.getByRole('dialog');
   const title=mobileDialog.getByRole('heading',{level:2,name:board.name,exact:true});
@@ -97,6 +99,14 @@ try{
   const close=mobileDialog.getByRole('button',{name:'Close board',exact:true});
   const closeBox=await close.boundingBox();
   if(board.assets.length){
+   const labelsFit=await mobileDialog.locator('.asset-item').evaluateAll(tiles=>tiles.length>0&&tiles.every(tile=>{
+    const button=tile.getBoundingClientRect();
+    return ['b','small'].every(tag=>{
+     const label=tile.querySelector(tag).getBoundingClientRect();
+     return label.top>=button.top-1&&label.bottom<=button.bottom+1&&label.right<=button.right+1;
+    });
+   }));
+   expect(labelsFit).toBe(true);
    const revision=mobileDialog.locator('.mobile-board-revision');
    await expect(revision.locator('summary')).toContainText(board.revision||'Not identified');
    await revision.locator('summary').click();
