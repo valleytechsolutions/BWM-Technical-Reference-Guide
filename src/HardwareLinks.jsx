@@ -1,4 +1,5 @@
 import React from 'react';
+import DiagramReader from './DiagramReader.jsx';
 import {hardwareLinks,documentationSummary,documentKinds,availabilityLabel,onlineDiagrams,safeSourceURL,diagramLocator} from './hardware-links.mjs';
 export default function HardwareLinks({record,SourceLink,onOpenDocument,compact=false}){
  const diagrams=onlineDiagrams(record),urls=new Set(diagrams.map(d=>d.url));
@@ -15,6 +16,7 @@ export default function HardwareLinks({record,SourceLink,onOpenDocument,compact=
   <h3>Online diagrams</h3><div className="source-links">{diagrams.map(d=>{
    const locator = diagramLocator(d);
    return <div className="hardware-document" key={d.url+'|'+locator}>
+   <DiagramReader diagram={d} SourceLink={SourceLink}/>
    <SourceLink url={d.url}>{d.label||'Open original diagram'}</SourceLink>
    <small>{d.physicalPinout?'Physical pinout':'Supporting GPIO reference'} · Online original</small>
    {locator && <p>{locator}</p>}

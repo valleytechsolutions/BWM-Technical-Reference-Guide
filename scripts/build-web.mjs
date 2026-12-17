@@ -21,11 +21,12 @@ await mapLibraryFiles([...new Set([...manifest,'manifest.json'])],async rel=>{
 await fs.writeFile(path.join(out,'catalog.json'),JSON.stringify(split.catalog));await fs.writeFile(path.join(out,PIN_FILE),JSON.stringify(split.pins));}
 const {buildWiki}=await import('./build-wiki.mjs');
 await buildWiki(out,base);
+const diagramOrigins=JSON.parse(await fs.readFile(path.join(root,'electron/diagram-hosts.json'),'utf8')).map(host=>'https://'+host).join(' ');
 const headers=`/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self' https://valleytechsolutions.tech https://www.valleytechsolutions.tech
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ${diagramOrigins}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self' https://valleytechsolutions.tech https://www.valleytechsolutions.tech
 ${base}catalog.json
   Cache-Control: public, max-age=0, must-revalidate
 ${base}pin-connectors.json

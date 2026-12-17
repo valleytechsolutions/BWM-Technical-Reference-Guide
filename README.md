@@ -21,9 +21,17 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.24/Black-Wire-0.16.24-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.25/Black-Wire-0.16.25-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## Cardputer Zero and GPIO headers / 0.16.25
+
+101 distinct physical pinout drawings cover 98 listings across 9 manufacturers. These include 25 new Ebyte models, first physical maps for 39 existing listings and offline drawings for 33 previously online-only entries.
+
+The new tables cover 1,474 positions. We added 6 model datasheet links to existing listings and 23 to new radio listings. Of 4,118 listings, 1,176 still need a physical pinout and 3,401 need a board or module datasheet. Some drawings cover only one connector.
+
+Open Pin sheet and choose Save pin sheet to keep a printable HTML copy. It includes all available labels, even when you search for a single signal. The sheet keeps orientation notes, review limits and source links. Matching Black Wire vector drawings are included when available and verified. Entry numbers may differ from physical pin numbers. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/cardputer-zero-and-gpio-headers/).
 
 ## GPIO headers and board pads / 0.16.24
 

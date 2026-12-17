@@ -1,0 +1,11 @@
+.diagram-open,.diagram-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:6px}
+.diagram-open small,.diagram-actions strong,.diagram-actions small{flex:1 1 160px;overflow-wrap:anywhere}
+dialog.diagram-reader[open]{display:flex;flex-direction:column;width:min(1100px,96vw);height:min(90dvh,980px);max-width:96vw;max-height:94dvh;overflow:auto;padding:clamp(10px,2vw,24px);border:1px solid #8694a0;border-radius:14px;color:CanvasText;background:Canvas;margin:auto;box-sizing:border-box;gap:6px}
+dialog.diagram-reader::backdrop{background:#041322b8}
+.diagram-reader .diagram-canvas,.diagram-reader .pdf-viewer{flex:1 0 180px;position:relative;min-height:0;width:100%;height:auto}
+.diagram-reader .diagram-canvas{background:#e9edef;overflow:auto;overscroll-behavior:contain;touch-action:none}
+.diagram-reader .diagram-actions{justify-content:center}
+.diagram-reader p{color:inherit;overflow-wrap:anywhere}
+.diagram-reader [role=alert]{border-inline-start:4px solid #f38c38;padding-inline:12px}
+.diagram-reader small{font-size:.84rem;overflow-wrap:anywhere}
+.diagram-reader .reference-image img{max-width:none;max-height:none}

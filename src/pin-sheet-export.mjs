@@ -28,7 +28,8 @@ async function artwork(record, groups, read) {
   for (const asset of record.assets || []) {
     if (!asset.editorial || asset.creator !== 'Kal / Valleytech Solutions' ||
       asset.license !== 'https://creativecommons.org/licenses/by/4.0/' ||
-      !hashes.has(asset.hash) || figures.has(asset.hash) ||
+      !(hashes.has(asset.hash) || asset.pinSourceHashes?.some(h => /^[a-f0-9]{64}$/.test(h) && hashes.has(h))) ||
+      figures.has(asset.hash) ||
       !/^(maker-)?media\/[a-f0-9]{64}\.svg$/.test(asset.file) ||
       !asset.file.endsWith('/' + asset.hash + '.svg')) continue;
     let image;

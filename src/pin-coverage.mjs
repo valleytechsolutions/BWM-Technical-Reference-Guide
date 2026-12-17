@@ -24,6 +24,7 @@ export function connectorOnly(a) {
 }
 export function pinPriority(a) {
   if(connectorOnly(a)) return 9;
+  if(a.type==='pinout image' && a.editorial && a.label==='CardputerZero · GPIO · EXT 14-pin socket and JP3') return -1;
   if(a.type==='pinout image') return a.editorial ? 1 : 0;
   if(/physical board pinout|prettypin/i.test(a.label)) return 2;
   if(/photo|board labeling image|GPIO reference image/i.test(a.type)) return 3;

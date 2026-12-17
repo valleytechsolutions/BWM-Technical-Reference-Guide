@@ -6,7 +6,7 @@ import useReferenceNavigation from './useReferenceNavigation.js';
 import workerURL from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 GlobalWorkerOptions.workerSrc=workerURL;
 
-export default function PdfViewer({url,label,zoom=1,setZoom,rotation=0,initialPage=1}){
+export default function PdfViewer({url,verifiedFile,label,zoom=1,setZoom,rotation=0,initialPage=1}){
  const scroll=useRef(null),canvasHost=useRef(null);
  const [doc,setDoc]=useState(null),[pageNumber,setPageNumber]=useState(1),[pageInput,setPageInput]=useState('1');
  const [width,setWidth]=useState(0),[error,setError]=useState(''),[rendered,setRendered]=useState(false),[attempt,setAttempt]=useState(0);
@@ -25,7 +25,7 @@ export default function PdfViewer({url,label,zoom=1,setZoom,rotation=0,initialPa
   setDoc(null);setPage(null);setError('');setRendered(false);setPageNumber(1);canvasHost.current.replaceChildren();
   (async()=>{
    try{
-    const r=await fetch(url,{signal:abort.signal});if(!r.ok)throw new Error('PDF file could not be opened.');
+    const r=verifiedFile||await fetch(url,{signal:abort.signal});if(!verifiedFile&&!r.ok)throw new Error('PDF file could not be opened.');
     const data=new Uint8Array(await r.arrayBuffer());if(stopped)return;
     task=getDocument({data,cMapUrl:appAsset('pdf/cmaps/'),cMapPacked:true,standardFontDataUrl:appAsset('pdf/standard_fonts/'),wasmUrl:appAsset('pdf/wasm/'),isEvalSupported:false});
     const next=await task.promise;
@@ -37,7 +37,7 @@ export default function PdfViewer({url,label,zoom=1,setZoom,rotation=0,initialPa
    }catch(e){if(!stopped)setError(e.message||'Document unavailable.');}
   })();
   return()=>{stopped=true;abort.abort();task?.destroy().catch(()=>{});};
- },[url,attempt,initialPage]);
+ },[url,attempt,initialPage,verifiedFile]);
  useEffect(()=>{setPageInput(String(pageNumber));scroll.current.scrollTo(0,0);},[pageNumber,url]);
  useEffect(()=>{
   setPage(null);setRendered(false);canvasHost.current.replaceChildren();

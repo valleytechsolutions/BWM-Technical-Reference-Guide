@@ -30,6 +30,7 @@ async function runtimeNotice(name,resolver){
 await runtimeNotice('electron-updater',require);
 await fs.writeFile('public/THIRD_PARTY_NOTICES.txt',notices);
 await fs.mkdir('public/licenses',{recursive:true});
+await fs.cp('LICENSES/boards','public/licenses',{recursive:true});
 for(const [source,destination] of [
  ['LICENSE','MIT.txt'],['LICENSES/Adafruit-CC-BY-SA-3.0.txt','Adafruit-CC-BY-SA-3.0.txt'],['LICENSES/CC-BY-4.0.txt','CC-BY-4.0.txt'],
  ['NOTICE.md','NOTICE.md'],['LICENSING.md','LICENSING.md'],

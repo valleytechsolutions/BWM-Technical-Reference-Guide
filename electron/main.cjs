@@ -1,5 +1,6 @@
 const {app,BrowserWindow,protocol,net,ipcMain,dialog,shell,session,Menu,screen}=require('electron');
 const path=require('node:path');
+const diagramOrigins=require('./diagram-hosts.json').map(host=>'https://'+host).join(' ');
 const fs=require('node:fs/promises');
 const {pathToFileURL}=require('node:url');
 const {contained,externalURL}=require('./paths.cjs');
@@ -61,7 +62,7 @@ app.whenReady().then(async()=>{
     let file;if(rel.startsWith('library/'))file=await libraryFile(rel.slice(8));else file=contained(path.join(appRoot,'dist'),rel||'index.html');
     if(!file)return new Response('Not found',{status:404});
     const result=await net.fetch(pathToFileURL(file).href);const headers=new Headers(result.headers);
-    headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'");
+    headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' "+diagramOrigins+"; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'");
     headers.set('X-Content-Type-Options','nosniff');return new Response(result.body,{status:result.status,headers});
    }catch{return new Response('Reference not available',{status:404});}
  });
