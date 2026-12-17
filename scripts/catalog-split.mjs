@@ -121,6 +121,22 @@ export function splitCatalog(catalog) {
         delete item[field];
       });
     }
+    // The transport can omit repeated keys on plain rows. Keep enriched rows
+    // as objects so no per-pin evidence, warnings or extra fields are lost.
+    if (Array.isArray(lean.pinReferences)) {
+      lean.pinReferences = lean.pinReferences.map(table => !Array.isArray(table.pins) ? table : {
+        ...table,
+        pins: table.pins.map(pin => {
+          if (typeof pin.position !== 'string' || typeof pin.label !== 'string' ||
+              Object.keys(pin).length !== 3) return pin;
+          if (typeof pin.purpose === 'string') return [pin.position, pin.label, pin.purpose];
+          if (Number.isSafeInteger(pin.purposeIndex) && pin.purposeIndex >= 0) {
+            return [pin.position, pin.label, pin.purposeIndex];
+          }
+          return pin;
+        })
+      });
+    }
     if (record.pinoutCoverage) {
       const {missing, functionTableCount, functionSheetCount, completeDeviceApproved, ...coverage} = record.pinoutCoverage;
       if (coverage.scope === coverageScopes[coverage.status]) delete coverage.scope;

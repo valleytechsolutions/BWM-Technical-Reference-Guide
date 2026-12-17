@@ -9,6 +9,36 @@ import {coverageScopes,pinCoverage} from '../src/pin-coverage.mjs';
 import {availabilityLabel, hardwareLinks} from '../src/hardware-links.mjs';
 import {restoreAssetNotes} from '../src/asset-notes.mjs';
 
+test('ordinary pin rows pack losslessly alongside independent evidence and unnumbered contacts', () => {
+  const pins = [
+    {position: '01', label: 'GND', purpose: 'Ground return common to this group of pins'},
+    {position: 'A2', label: 'SDA', purpose: 'I²C data'},
+    {position: 'A3', label: 'SCL', purpose: 'Clock', evidence: {page: 7}},
+    {label: 'TP', purpose: 'Check revision'}
+  ];
+  const original = {boards: [{id: 'a', pinReferences: [{pins}]}],
+    makerParts: [{id: 'b', pinReferences: [{pins: [pins[0]]}, {pins: []}]}]};
+  const copy = structuredClone(original);
+  const {catalog} = splitCatalog(original);
+  assert.deepEqual(original, copy);
+  const rows = catalog.boards[0].pinReferences[0].pins;
+  assert.equal(typeof rows[0][2], 'number');
+  assert.deepEqual(rows[1], ['A2', 'SDA', 'I²C data']);
+  assert.equal(rows[2].evidence.page, 7);
+  assert.equal(rows[3].label, 'TP');
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  const result = restoreAssetNotes(JSON.parse(JSON.stringify(catalog)));
+  assert.deepEqual(result.boards, copy.boards);
+  assert.deepEqual(restoreAssetNotes(result).makerParts, copy.makerParts);
+});
+
+test('malformed compact pin rows never produce a plausible signal assignment', () => {
+  for (const bad of [['1','VCC'], [3,'SDA','Data'], ['J1','TX',-1], ['1','RX',9], ['1','A',null]]) {
+    const board = {id: 'bad-pin', pinReferences: [{pins: [bad]}]};
+    assert.throws(() => restoreAssetNotes({boards: [board]}), /bad-pin/);
+  }
+});
+
 test('repeated attribution and revision fields survive splitting without a notes table', () => {
   const asset = {
     rights: 'Use under the terms provided by the original manufacturer.',

@@ -21,9 +21,17 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.23/Black-Wire-0.16.23-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.16.24/Black-Wire-0.16.24-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+## GPIO headers and board pads / 0.16.24
+
+56 distinct drawings cover 49 listings across 5 manufacturers. This update adds the first physical pinout to 45 listings and corrects orientation on four M5Stack sheets.
+
+These sheets document 2,203 positions including 36 on corrected drawings. We linked 136 distinct manufacturer datasheets for 155 listings. Of 4,093 listings, 1,215 still need a physical pinout and 3,405 need a board or module datasheet. Some drawings cover only one connector.
+
+Open Pin sheet and choose Save pin sheet to keep a printable HTML copy. It includes all available labels, even when you search for a single signal. The sheet keeps orientation notes, review limits and source links. Matching Black Wire vector drawings are included when available and verified. Entry numbers may differ from physical pin numbers. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/gpio-headers-and-board-pads/).
 
 ## Exposed pads and expansion headers / 0.16.23
 

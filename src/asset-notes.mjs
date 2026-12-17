@@ -65,6 +65,18 @@ export function restoreAssetNotes(catalog) {
     for (const record of group || []) {
       restoreLink(record.documentation?.website);
       for (const resource of record.documentation?.resources || []) restoreLink(resource);
+      for (const table of record.pinReferences || []) {
+        if (!Array.isArray(table.pins)) continue;
+        table.pins = table.pins.map(pin => {
+          if (!Array.isArray(pin)) return pin;
+          const [position, label, purpose] = pin;
+          if (pin.length !== 3 || typeof position !== 'string' || typeof label !== 'string') {
+            throw new Error('Invalid pin row for ' + record.id);
+          }
+          return {position, label, purpose: typeof purpose === 'string'
+            ? purpose : lookup(references, purpose, 'purpose', record.id)};
+        });
+      }
       visitReferenceText(record, (item, field) => {
         const key = field + 'Index';
         if (!Object.hasOwn(item, key)) return;
