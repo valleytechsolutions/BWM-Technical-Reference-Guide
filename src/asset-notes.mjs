@@ -39,6 +39,14 @@ export function standardThumbnail(hash, maker) {
 
 // Expand the freshly parsed catalog once, before exposing any board to the UI.
 export function restoreAssetNotes(catalog) {
+  function restoreLink(link) {
+    if (!link || !Object.hasOwn(link, 'reachableOn') || Object.hasOwn(link, 'availability')) return;
+    if (typeof link.reachableOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(link.reachableOn)) {
+      throw new Error('Invalid link check date');
+    }
+    link.availability = {status: 'reachable', checked: link.reachableOn, http: 200};
+    delete link.reachableOn;
+  }
   const notes = catalog.sharedAssetNotes;
   const text = catalog.sharedAssetText;
   const references = catalog.sharedReferenceText;
@@ -55,6 +63,8 @@ export function restoreAssetNotes(catalog) {
   }
   for (const group of [catalog.boards, catalog.makerParts]) {
     for (const record of group || []) {
+      restoreLink(record.documentation?.website);
+      for (const resource of record.documentation?.resources || []) restoreLink(resource);
       visitReferenceText(record, (item, field) => {
         const key = field + 'Index';
         if (!Object.hasOwn(item, key)) return;

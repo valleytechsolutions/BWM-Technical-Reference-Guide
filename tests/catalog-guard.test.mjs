@@ -131,6 +131,30 @@ test('splitting preserves link evidence and displayed dates without changing the
   assert.deepEqual(splitCatalog(catalog).catalog, catalog);
 });
 
+test('compact successful checks restore every displayed field and preserve exceptions', () => {
+  const checked = '2026-10-01';
+  const ok = {status: 'reachable', http: 200, checked};
+  const website = {url: 'https://example.org', availability: {...ok, checked: checked + 'T00:04:00+05:30'}};
+  const resources = [ok, {...ok, http: 206}, {...ok, note: 'manual check'},
+    {...ok, status: 'access-limited'}, {...ok, checked: 'pending'}].map(availability => ({availability}));
+  const documentation = {website, resources};
+  const input = {boards: [{documentation}], makerParts: [{documentation}]};
+  const before = structuredClone(input);
+  const {catalog} = splitCatalog(input);
+  assert.deepEqual(before, input);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  for (const [row] of [catalog.boards, catalog.makerParts]) {
+    assert.deepEqual(row.documentation.website, {url: website.url, reachableOn: checked});
+    assert.deepEqual(row.documentation.resources, [{reachableOn: checked}, ...resources.slice(1)]);
+  }
+  const served = restoreAssetNotes(JSON.parse(JSON.stringify(catalog)));
+  before.boards[0].documentation.website.availability.checked = checked;
+  assert.deepEqual(served, before);
+  assert.deepEqual(restoreAssetNotes(served), before);
+  catalog.boards[0].documentation.website.reachableOn = 'pending';
+  assert.throws(() => restoreAssetNotes(catalog), /Invalid link check date/);
+});
+
 test('compact coverage keeps custom connector warnings and restores standard scope exactly',()=>{
   const examples=Object.entries(coverageScopes).map(([status,scope])=>({pinoutCoverage:{status,scope,physicalCount:1}}));
   const unique={pinoutCoverage:{status:'linked-pinout',scope:'J1 only. Verify the revision.'}};

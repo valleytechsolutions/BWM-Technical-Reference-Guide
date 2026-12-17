@@ -12,9 +12,16 @@ export const PIN_FILE = 'pin-connectors.json';
 // in the full library and preserve the publisher's calendar date here.
 function compactLink(link) {
   const checked = link?.availability?.checked;
-  if (typeof checked !== 'string' ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(checked)) return link;
-  return {...link, availability: {...link.availability, checked: checked.slice(0, 10)}};
+  if (typeof checked !== 'string') return link;
+  const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(checked);
+  const date = timestamp ? checked.slice(0, 10) : checked;
+  // Almost every link carries the same three fields. Shorten only the
+  // exact HTTP 200 case so redirects, errors and extra evidence survive.
+  const {availability, ...rest} = link;
+  if (availability.status === 'reachable' && availability.http === 200 &&
+      Object.keys(availability).length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      !Object.hasOwn(link, 'reachableOn')) return {...rest, reachableOn: date};
+  return timestamp ? {...link, availability: {...availability, checked: date}} : link;
 }
 
 // Store only exact repetitions long enough to offset the dictionary entry
