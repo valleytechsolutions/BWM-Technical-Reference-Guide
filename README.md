@@ -29,7 +29,7 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 52 distinct physical pinout drawings cover 44 listings from 4 manufacturers. This closes 40 gaps and adds reverse-side views to 4 listings with existing pinouts.
 
-The sheets identify 1,402 positions across 65 tables, counting each listing separately. The XIAO Logger HAT datasheet covers both listings for SKU 114993446. Of 4,093 listings, 1,260 still need a physical reference and 3,583 need a board or module datasheet. Cable diagrams remain supplementary.
+The sheets identify 1,402 positions across 65 tables, counting each listing separately. The update links 22 manufacturer PDFs across 25 listings, including Seeed Studio product sheets and the Arduino Nesso N1 document listed as a datasheet and titled User Manual. Check SKU and region for variants. Of 4,093 listings, 1,260 still need a physical reference and 3,560 need a board or module datasheet. Cable diagrams remain supplementary.
 
 Open Pin sheet and choose Save pin sheet to keep a printable HTML copy. It includes all available labels, even when you search for a single signal. The sheet keeps orientation notes, review limits and source links. Matching Black Wire vector drawings are included when available and verified. Entry numbers may differ from physical pin numbers. [Browse the update](https://valleytech-black-wire-guide.pages.dev/wiki/exposed-pads-and-expansion-headers/).
 

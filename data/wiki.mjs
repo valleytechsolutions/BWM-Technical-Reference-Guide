@@ -7,7 +7,7 @@ export const articles = [
   "sections": [
     {
       "heading": "Read the connector labels",
-      "text": "52 distinct physical pinout drawings cover 44 listings from 4 manufacturers. This closes 40 gaps and adds reverse-side views to 4 listings with existing pinouts. The sheets identify 1,402 positions across 65 tables, counting each listing separately. The XIAO Logger HAT datasheet covers both listings for SKU 114993446. Of 4,093 listings, 1,260 still need a physical reference and 3,583 need a board or module datasheet. Cable diagrams remain supplementary.",
+      "text": "52 distinct physical pinout drawings cover 44 listings from 4 manufacturers. This closes 40 gaps and adds reverse-side views to 4 listings with existing pinouts. The sheets identify 1,402 positions across 65 tables, counting each listing separately. The update links 22 manufacturer PDFs across 25 listings, including Seeed Studio product sheets and the Arduino Nesso N1 document listed as a datasheet and titled User Manual. Check SKU and region for variants. Of 4,093 listings, 1,260 still need a physical reference and 3,560 need a board or module datasheet. Cable diagrams remain supplementary.",
       "links": [
         [
           "Family index and remaining gaps",
@@ -40,6 +40,10 @@ export const articles = [
     {
       "heading": "M5Stack",
       "links": [
+        [
+          "Arduino Nesso N1 · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-a363aa4df93d30377d"
+        ],
         [
           "Atom JoyStick",
           "https://valleytech-black-wire-guide.pages.dev/?board=source-board-7f498022d5cd12274a"
@@ -127,8 +131,20 @@ export const articles = [
       "heading": "Seeed Studio",
       "links": [
         [
+          "A203 Carrier Board · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-8a6ca60b3f21712d8a"
+        ],
+        [
           "BLE (Dual) Bee V1.0",
           "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-ble-dual-bee-v1-0"
+        ],
+        [
+          "BeagleBone Green Eco · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-1b9fbe6e6c74c97b22"
+        ],
+        [
+          "BeagleBone Green · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-be7cc52b09843da466"
         ],
         [
           "Bees Shield",
@@ -147,8 +163,40 @@ export const articles = [
           "https://valleytech-black-wire-guide.pages.dev/?board=source-board-072e30f9c1edcad3c6"
         ],
         [
+          "Dual Gigabit Ethernet Carrier Board for Raspberry Pi CM4 · Maker parts · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=maker-existing-seeed-studio-expansion-dual-gigabit-ethernet-carrier-board-for-raspberry-pi-cm4"
+        ],
+        [
+          "Dual Gigabit Ethernet Carrier Board for Raspberry Pi CM4 · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-expansion-dual-gigabit-ethernet-carrier-board-for-raspberry-pi-cm4"
+        ],
+        [
+          "L76K GNSS Module for XIAO · Maker parts · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=maker-existing-seeed-studio-expansion-l76k-gnss-module-for-xiao"
+        ],
+        [
+          "L76K GNSS Module for XIAO · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-expansion-l76k-gnss-module-for-xiao"
+        ],
+        [
           "LoNet 808 - Mini GSM-GPRS + GPS Breakout",
           "https://valleytech-black-wire-guide.pages.dev/?board=source-board-6ee8ce359d809bce59"
+        ],
+        [
+          "ODYSSEY X86J4105 · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-sbc-odyssey-x86j4105"
+        ],
+        [
+          "PCIe 3.0 to Dual M.2 HAT for Raspberry Pi 5 · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-1f5a3d1fe25d2bf80c"
+        ],
+        [
+          "Seeed Studio XIAO ESP32-S3 TRMNL DIY Kit · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-esp32-xiao-esp32-s3-trmnl-diy-kit"
+        ],
+        [
+          "Seeeduino Cortex-M0+ · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-seeeduino-cortex-m0"
         ],
         [
           "Seeeduino Stalker",
@@ -159,8 +207,40 @@ export const articles = [
           "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-seeeduino-v2"
         ],
         [
+          "Semtech LR2021 LoRa Plus Evaluation Kit · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-semtech-lr2021-lora-plus-evaluation-kit"
+        ],
+        [
+          "SenseCAP Indicator for Meshtastic · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-1c8333bd42896ca6b7"
+        ],
+        [
+          "SenseCAP M2 Multi-Platform Gateway · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-83c49520a589e74cfa"
+        ],
+        [
+          "WM1302 Pi HAT · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-expansion-wm1302-pi-hat"
+        ],
+        [
           "Wio Lite RISC-V GD32VF103 with ESP8266",
           "https://valleytech-black-wire-guide.pages.dev/?board=source-board-1829d3f600c1767de9"
+        ],
+        [
+          "Wio Tracker L1 Pro · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-73106bbb60db7faf8b"
+        ],
+        [
+          "Wio-E5 Development Kit · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-wio-e5-development-kit"
+        ],
+        [
+          "Wio-E5 mini · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-wio-e5-mini"
+        ],
+        [
+          "XIAO IR Mate Smart IR Remote · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-4c7a32b6f6919ca9aa"
         ],
         [
           "XIAO Logger HAT",
@@ -169,6 +249,18 @@ export const articles = [
         [
           "XIAO Logger HAT · Maker parts",
           "https://valleytech-black-wire-guide.pages.dev/?tab=makers&part=maker-existing-seeed-studio-expansion-xiao-logger-hat"
+        ],
+        [
+          "XIAO Vision AI Camera · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-2570effe06236b7059"
+        ],
+        [
+          "ePaper Breakout Board for XIAO · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-0238ffd3a86f18796a"
+        ],
+        [
+          "reComputer J1020 V1 · datasheet",
+          "https://valleytech-black-wire-guide.pages.dev/?board=source-board-475453a94502db1013"
         ]
       ]
     },
