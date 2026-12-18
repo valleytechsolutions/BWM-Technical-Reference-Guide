@@ -1,3 +1,4 @@
+import {mosaicoBoards} from './mosaico-boards.mjs';
 import {useEffect,useState} from 'react';
 
 // Keep the wiring profiles out of the initial library download. Load them
@@ -11,5 +12,9 @@ export default function useWiringProfile(list,record){
     }).catch(()=>{}); // The rest of the detail view still works offline.
     return ()=>{mounted=false;};
   },[]);
+  if(list==='hosts'){
+    const host=mosaicoBoards.find(x=>x.record===record);
+    if(host)return host;
+  }
   return profiles?.[list].find(x=>x.record===record);
 }

@@ -2,6 +2,9 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Cable,Search,Download,Maximize2,X,Minus,Plus,RotateCcw,TriangleAlert} from 'lucide-react';
 import {hosts,modules,blockedReason,planWiring,routeFor,arrows} from './wiring-planner.mjs';
 import {planProject,planRoute,readPlan,moduleIndex,slotName,maxModules} from './planner-project.mjs';
+import {mosaicoBoards,isMosaico,pendingBoard} from './mosaico-boards.mjs';
+import {expansions,slotRoute,readSlots} from './mosaico-plan.mjs';
+import MosaicoPlanner,{SlotPicker} from './MosaicoPlanner.jsx';
 import ProjectConnections from './ProjectConnections.jsx';
 import {Kicker} from './Theme.jsx';
 import useReferenceNavigation from './useReferenceNavigation.js';
@@ -9,32 +12,42 @@ import {webEdition} from './runtime.mjs';
 import './wiring-planner.css';
 
 export function initialPair(){
-  return readPlan(location.search);
+  return readSlots(location.search)||readPlan(location.search);
+}
+export function plannerURL(pair){
+  return isMosaico(pair[0])?slotRoute(pair):planRoute(pair[0],pair.slice(1));
 }
 
 const sorted = list => list.slice().sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
-const boards=sorted(hosts);
+const boards=sorted([...hosts,...mosaicoBoards]);
 const groups=[...new Set(modules.map(x=>x.type))].sort().map(type=>[type,sorted(modules.filter(x=>x.type===type))]);
 const normalize = value => value.toLowerCase().replaceAll('²','2').replace(/[^a-z0-9]/g,'');
 function matches(item,query){
-  const index=normalize([item.name,item.record,item.type,item.bus,item.address,item.id].join(' '));
+  const index=normalize([item.name,item.record,item.type,item.bus,item.address,item.id,item.slots?'ESP Mosaico Mosiaco ESP32-S31':''].join(' '));
   return query.toLowerCase().split(/\s+/).every(token=>index.includes(normalize(token)));
 }
 
 export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,SourceLink,onProtocols}){
   const [start]=useState(initialPair);
-  const [h,...ids]=pair||start;
+  const selection=pair||start;
+  const h=selection[0],mosaic=isMosaico(h);
+  const ids=mosaic?['']:selection.slice(1);
   const [edit,setEdit]=useState(()=>ids.length-1);
   const active=Math.min(edit,ids.length-1),m=ids[active],multi=ids.length>1;
   const plan=multi?null:planWiring(h,m);
   const project=multi?planProject(h,ids):null;
-  const selected=planRoute(h,ids);
+  const selected=plannerURL(selection);
   const picker=useRef();
   function replaceSlot(id){
     return ids.map((other,i)=>i===active?id:other);
   }
   function changeHost(next){
-    setPair([next,...(!multi&&compatible&&next&&blockedReason(next,m)?['']:ids)]);
+    if(isMosaico(next)){
+      setPair(mosaic?[next,...selection.slice(1)]:[next,'','','H2']);
+    }else{
+      setPair([next,...(!multi&&compatible&&next&&blockedReason(next,m)?['']:ids)]);
+    }
+    setEdit(0);
     setQuery('');
   }
   function remove(index){
@@ -50,14 +63,18 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
   const [query,setQuery]=useState('');
   const [compatible,setCompatible]=useState(false);
   const available=React.useMemo(()=>new Set(modules.filter(x=>{
+    if(mosaic)return false;
     if(!h)return true;
     if(!multi)return !blockedReason(h,x.id);
     return !planProject(h,replaceSlot(x.id).filter(Boolean)).reason;
   }).map(x=>x.id)),[selected,active]);
   const visible=x=>!compatible||available.has(x.id);
-  const results=query.trim()?[...boards,...modules.filter(visible)].filter(x=>matches(x,query)):[];
+  const results=query.trim()?[...boards,...(mosaic?[]:modules.filter(visible)),...(!mosaic&&compatible?[]:expansions)].filter(x=>matches(x,query)):[];
   function choose(item){
-    if(item.contacts)setPair([h,...replaceSlot(item.id)]);else changeHost(item.id);
+    if(item.slots){
+      const [,left='',right='',header='H2']=mosaic?selection:[];
+      setPair([mosaic?h:pendingBoard,header==='H2'?item.id:left,header==='H1'?item.id:right,header]);
+    }else if(item.contacts)setPair([h,...replaceSlot(item.id)]);else changeHost(item.id);
     setQuery('');
   }
   useEffect(()=>{
@@ -71,36 +88,38 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
       <h1>Wiring planner</h1>
       <button className="text-link" onClick={onProtocols}>Wiring & protocols <ArrowUpRight size={16}/></button>
     </div>
-    <p>Choose a board and up to six modules. Check the exact hardware revision before wiring.</p></header>
+    <p>{mosaic?'Match the CoreBoard revision, select H2 or H1 and choose the expansion fitted there. Use one card per socket.':'Choose a board and up to six modules. Check the exact hardware revision before wiring.'}</p>
+    {!mosaic&&<button type="button" className="text-link mos-open" onClick={()=>changeHost(pendingBoard)}>ESP-Mosaico · plan H2 and H1 expansions <ArrowUpRight size={15}/></button>}</header>
     <div className="wp-search">
       <label><Search size={17} aria-hidden="true"/>
         <input type="search" aria-label="Find a wiring model" value={query}
-          placeholder={'Search '+hosts.length+' boards and '+modules.length+' modules'}
+          placeholder={mosaic?'Search boards and ESP-Mosaico expansions':'Search '+boards.length+' boards and '+(modules.length+expansions.length)+' modules'}
           onChange={e=>setQuery(e.target.value)}
           onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='Enter'&&results.length===1)choose(results[0]);}}/>
       </label>
-      <label><input type="checkbox" checked={compatible} onChange={e=>{
+      {!mosaic&&<label><input type="checkbox" checked={compatible} onChange={e=>{
         setCompatible(e.target.checked);
         if(!multi&&e.target.checked&&m&&!available.has(m))setPair([h,'']);
-      }}/>Compatible modules only ({available.size})</label>
+      }}/>Compatible modules only ({available.size})</label>}
     </div>
     {query.trim()&&<div className="wp-results" aria-label="Wiring model matches">
       <div role="status">{results.length?results.length+' matches':'No matching profiles. Check the model or clear the filter.'}
         <button className="text-link" onClick={()=>setQuery('')}>Close</button>
       </div>
       {results.map(x=><button key={x.id} onClick={()=>choose(x)}>
-        <span>{x.name}</span><small>{x.bus?x.bus+' · '+x.type:'Board or device'}</small>
+        <span>{x.name}</span><small>{x.slots?'Mosaico expansion':x.bus?x.bus+' · '+x.type:'Board or device'}</small>
       </button>)}
     </div>}
     <div className="wp-pickers">
       <label><span>01 &nbsp; Board or device</span>
         <select value={h} onChange={e=>changeHost(e.target.value)}>
           <option value="">Choose your board</option>
+          {h===pendingBoard&&<option value={pendingBoard}>Choose ESP-Mosaico revision</option>}
           {boards.map(b=><option value={b.id} key={b.id}>{b.name}</option>)}
         </select>
       </label>
       <Cable aria-hidden="true" size={24}/>
-      <label><span>02 &nbsp; {multi?'Module '+slotName(active):'Module or display'}</span>
+      {mosaic?<SlotPicker pair={selection} setPair={setPair}/>:<label><span>02 &nbsp; {multi?'Module '+slotName(active):'Module or display'}</span>
         <select ref={picker} value={m} onChange={e=>{setPair([h,...replaceSlot(e.target.value)]);setQuery('');}}>
           <option value="">Choose your module</option>
            {multi&&compatible&&m&&!available.has(m)&&<option value={m}>{moduleIndex.get(m)?.name} (conflict)</option>}
@@ -108,8 +127,13 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
             {items.filter(visible).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
           </optgroup>)}
         </select>
-      </label>
+      </label>}
     </div>
+    {h===pendingBoard&&!query.trim()&&<div className="mos-revisions">
+      {mosaicoBoards.map(b=><button type="button" className="secondary-button" key={b.id} onClick={()=>changeHost(b.id)}>{b.name}</button>)}
+    </div>}
+    {mosaic?(!query.trim()&&<MosaicoPlanner key={selected} pair={selection} setPair={setPair} Viewer={DiagramViewer}
+      catalog={catalog} openBoard={openBoard} SourceLink={SourceLink}/>):<>
     <div className="wp-project-bar">
       {multi&&<div className="wp-slots" aria-label="Project modules">
         {ids.map((id,i)=><div key={i} className={active===i?'is-editing':''}>
@@ -135,10 +159,11 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
       <div className="wp-stop" role="status"><div>{blockedReason(h,m)}
         {h&&available.size===1&&<button className="text-link wp-single" onClick={()=>choose(modules.find(x=>available.has(x.id)))}>Select Waveshare 0.91″ OLED</button>}
       </div></div>)}
+    </>}
   </div>;
 }
 
-function DiagramViewer({filename,focus,setFocus,count,optional,bus,children}){
+function DiagramViewer({filename,focus,setFocus,count,optional,bus,children,meta,caption}){
   const [zoom,setZoom]=useState(1);
   const [error,setError]=useState('');
   const stage=useRef(null);
@@ -164,7 +189,7 @@ function DiagramViewer({filename,focus,setFocus,count,optional,bus,children}){
   return (
     <section className="wp-panel" aria-label="Connection diagram">
       <div className="wp-bar">
-        <div className="wp-meta" role="status"><strong>{bus}</strong><span>{count} wires{optional?' + '+optional+' optional':''}</span></div>
+        <div className="wp-meta" role="status"><strong>{bus}</strong><span>{meta||<>{count} wires{optional?' + '+optional+' optional':''}</>}</span></div>
         <div className="wp-tools">
           <button className="icon-button" aria-label="Zoom out" disabled={zoom<=.5} onClick={()=>setZoom(Math.max(.5,zoom-.5))}><Minus size={17}/></button>
           <output>{Math.round(zoom*100)}%</output>
@@ -176,8 +201,8 @@ function DiagramViewer({filename,focus,setFocus,count,optional,bus,children}){
       <div ref={stage} tabIndex={0} className="wp-stage" aria-label="Pin connections. Pinch or use plus and minus to zoom.">
         {children({compact,zoom})}
       </div>
-      <div className="wp-caption"><span>Pinch or Ctrl + scroll to zoom. Drag to pan. Dashed wires depend on your driver.</span>
-        {focus&&<button className="text-link" onClick={()=>setFocus('')}>Show all wires</button>}
+      <div className="wp-caption"><span>{caption||'Pinch or Ctrl + scroll to zoom. Drag to pan. Dashed wires depend on your driver.'}</span>
+        {focus&&<button className="text-link" onClick={()=>setFocus('')}>{meta?'Show all contacts':'Show all wires'}</button>}
       </div>
       {error&&<p role="alert">{error}</p>}
     </section>

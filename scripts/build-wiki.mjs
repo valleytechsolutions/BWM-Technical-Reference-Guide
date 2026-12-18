@@ -6,6 +6,7 @@ const appVersion=JSON.parse(await fs.readFile(new URL('../package.json',import.m
 import {coverageLabels} from '../src/pin-coverage.mjs';
 import {restoreAssetNotes} from '../src/asset-notes.mjs';
 import {wiringHTML,wiringMarkdown} from './wiring-wiki.mjs';
+import {slotPlan,slotRoute,readSlots} from '../src/mosaico-plan.mjs';
 import {maxModules,planProject,planRoute,readPlan} from '../src/planner-project.mjs';
 
 const site='https://valleytech-black-wire-guide.pages.dev';
@@ -41,11 +42,22 @@ function plannerSection(base, formatLink) {
    throw new Error(`Wiki link changed the selected hardware for ${label}`);
   return formatLink(base + query, label);
  }
+ function socket(host,h2,h1,header,label){
+  const query=slotRoute([host,h2,h1,header]);
+  const selection=readSlots(query);
+  if(slotPlan(...selection).reason||slotRoute(selection)!==query)throw Error('Invalid Mosaico example');
+  return formatLink(base+query,label);
+ }
+ const mosaic10=socket('esp-mosaico-v1-0','mosaico-camera-v1-2','','H2','ESP-Mosaico V1.0 with OV3640');
+ const mosaic12=socket('esp-mosaico-v1-2','mosaico-camera-v1-4','mosaico-interaction','H1','ESP-Mosaico V1.2 with SC101IOT and Interaction');
  const examples = plannerExamples.map(example);
  const [fieldStation,radio] = projectExamples.map(example);
  return [
   `${open} and choose your exact board and first module. Select “Add module” to combine up to ${maxModules} distinct modules where supported. Select a letter to change that module or use the × beside it to remove it. Turn on “Compatible modules only” to filter choices for that slot.`,
   'Supported hosts include selected ESP32 and ESP8266 boards, Raspberry Pi computers and Picos, Seeed XIAO, Teensy, M5Stack, LILYGO, Heltec and Flipper Zero. Check the hardware revision before choosing a plan.',
+  `For ESP-Mosaico, read the CoreBoard and camera revisions separately. Compare ${mosaic10} and ${mosaic12}. Choose H2 (front left) or H1 (front right) before selecting a card. Both camera versions require host H2. Interaction fits either slot. Turn off power first.`,
+  'The rear drawing shows H1 on the left with pin 1 at lower right and H2 on the right with pin 1 at upper left. Keep BaseBoard-A upright. The square marks pin 1. Select a numbered contact to trace its GPIO. V1.0 shares I²C0 with onboard hardware. V1.2 uses external I²C1.',
+  'Driver signal references for the joystick, relay controls, thermal imager, LED matrix and two ranging sensors cover one socket only. Unknown module connections stay unassigned. Verify the PCB and supply separately before wiring.',
   `${fieldStation} shares I²C across a BME280 sensor, OLED and DS3231 clock. A TEL0157 GNSS receiver uses UART. Select a shared connection to highlight every branch.`,
   `${radio} pairs an nRF24L01+ radio and a write-only IPS display on SPI, with an ADS1115 on I²C. Use the display control pins shown in this project when configuring the driver. They differ from the single-display plan.`,
   'Disconnect power and batteries before wiring. Follow the printed labels and connector orientation. Zoom in and check off each wire. Arrows show signal direction. Cross UART TX and RX. For e-paper, BUSY goes from the display to a host input.',

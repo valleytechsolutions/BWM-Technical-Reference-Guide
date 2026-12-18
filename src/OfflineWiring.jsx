@@ -6,8 +6,7 @@ import './theme.css';
 import './brand.css';
 import {ThemeSwitch} from './Theme.jsx';
 import {safeSourceURL} from './hardware-links.mjs';
-import WiringPlanner,{initialPair} from './WiringPlanner.jsx';
-import {planRoute} from './planner-project.mjs';
+import WiringPlanner,{initialPair,plannerURL} from './WiringPlanner.jsx';
 import {version} from '../package.json';
 
 const guide='https://valleytech-black-wire-guide.pages.dev/';
@@ -51,7 +50,7 @@ function OfflineWiring(){
     </dialog>
     <div className="offline-links">
       <p>Planning and SVG export work offline. Manufacturer links and the full guide need internet access.</p>
-      <SourceLink url={guide+planRoute(pair[0],pair.slice(1))}>Open this selection online ↗</SourceLink>
+      <SourceLink url={guide+plannerURL(pair)}>Open this selection online ↗</SourceLink>
     </div>
   </>;
 }
