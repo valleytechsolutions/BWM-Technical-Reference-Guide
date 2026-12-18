@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,Cable,Download,Maximize2,Minus,Plus,RotateCcw,TriangleAlert} from 'lucide-react';
-import {hosts,modules,planWiring,routeFor,arrows} from './wiring-planner.mjs';
+import {ArrowUpRight,Cable,Search,Download,Maximize2,Minus,Plus,RotateCcw,TriangleAlert} from 'lucide-react';
+import {hosts,modules,blockedReason,planWiring,routeFor,arrows} from './wiring-planner.mjs';
 import {Kicker} from './Theme.jsx';
 import useReferenceNavigation from './useReferenceNavigation.js';
 import {webEdition} from './runtime.mjs';
@@ -15,9 +15,27 @@ export function initialPair(){
   return ['esp32','cc1101-sma'];
 }
 
+const sorted = list => list.slice().sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
+const boards=sorted(hosts);
+const groups=[...new Set(modules.map(x=>x.type))].sort().map(type=>[type,sorted(modules.filter(x=>x.type===type))]);
+const normalize = value => value.toLowerCase().replaceAll('²','2').replace(/[^a-z0-9]/g,'');
+function matches(item,query){
+  const index=normalize([item.name,item.record,item.type,item.bus,item.address,item.id].join(' '));
+  return query.toLowerCase().split(/\s+/).every(token=>index.includes(normalize(token)));
+}
+
 export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,SourceLink,onProtocols}){
   const [h,m]=pair;
   const plan=planWiring(h,m);
+  const [query,setQuery]=useState('');
+  const [compatible,setCompatible]=useState(false);
+  const available=React.useMemo(()=>new Set(modules.filter(x=>!h||!blockedReason(h,x.id)).map(x=>x.id)),[h]);
+  const visible=x=>!compatible||available.has(x.id);
+  const results=query.trim()?[...boards,...modules.filter(visible)].filter(x=>matches(x,query)):[];
+  function choose(item){
+    setPair(item.contacts?[h,item.id]:[item.id,compatible&&blockedReason(item.id,m)?'':m]);
+    setQuery('');
+  }
   useEffect(()=>{
     if(!webEdition)return;
     const url=new URL(location.href);
@@ -30,27 +48,52 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
       <button className="text-link" onClick={onProtocols}>Wiring & protocols <ArrowUpRight size={16}/></button>
     </div>
     <p>Match both model numbers before wiring. Each diagram connects one module to an otherwise free board.</p></header>
+    <div className="wp-search">
+      <label><Search size={17} aria-hidden="true"/>
+        <input type="search" aria-label="Find a wiring model" value={query}
+          placeholder={'Search '+hosts.length+' boards and '+modules.length+' modules'}
+          onChange={e=>setQuery(e.target.value)}
+          onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='Enter'&&results.length===1)choose(results[0]);}}/>
+      </label>
+      <label><input type="checkbox" checked={compatible} onChange={e=>{
+        setCompatible(e.target.checked);
+        if(e.target.checked&&m&&!available.has(m))setPair([h,'']);
+      }}/>Compatible modules only ({available.size})</label>
+    </div>
+    {query.trim()&&<div className="wp-results" aria-label="Wiring model matches">
+      <div role="status">{results.length?results.length+' matches':'No matching profiles. Check the model or clear the filter.'}
+        <button className="text-link" onClick={()=>setQuery('')}>Close</button>
+      </div>
+      {results.map(x=><button key={x.id} onClick={()=>choose(x)}>
+        <span>{x.name}</span><small>{x.bus?x.bus+' · '+x.type:'Board or device'}</small>
+      </button>)}
+    </div>}
     <div className="wp-pickers">
       <label><span>01 &nbsp; Board or device</span>
-        <select value={h} onChange={e=>setPair([e.target.value,m])}>
+        <select value={h} onChange={e=>{
+          const next=e.target.value;
+          setPair([next,compatible&&next&&blockedReason(next,m)?'':m]);setQuery('');
+        }}>
           <option value="">Choose your board</option>
-          {hosts.map(b=><option value={b.id} key={b.id}>{b.name}</option>)}
+          {boards.map(b=><option value={b.id} key={b.id}>{b.name}</option>)}
         </select>
       </label>
       <Cable aria-hidden="true" size={24}/>
       <label><span>02 &nbsp; Module or display</span>
-        <select value={m} onChange={e=>setPair([h,e.target.value])}>
+        <select value={m} onChange={e=>{setPair([h,e.target.value]);setQuery('');}}>
           <option value="">Choose your module</option>
-          {['Display','Radio','Sensor'].map(type=><optgroup key={type} label={type}>
-            {modules.filter(x=>x.type===type).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+          {groups.map(([type,items])=>items.some(visible)&&<optgroup key={type} label={type}>
+            {items.filter(visible).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
           </optgroup>)}
         </select>
       </label>
     </div>
-    {plan?<Connections key={h+'/'+m} plan={plan} SourceLink={SourceLink}
+    {!query.trim()&&(plan?<Connections key={h+'/'+m} plan={plan} SourceLink={SourceLink}
       board={catalog.boards.find(x=>x.id===plan.host.record)} part={catalog.makerParts.find(x=>x.id===plan.module.record)}
       openBoard={openBoard} openPart={openPart}/>:
-      <div className="wp-stop" role="status">Select both exact models to see a connection plan. If yours is missing, check its pinout and manufacturer documentation. Similar boards can wire power differently.</div>}
+      <div className="wp-stop" role="status"><div>{blockedReason(h,m)}
+        {h&&available.size===1&&<button className="text-link wp-single" onClick={()=>choose(modules.find(x=>available.has(x.id)))}>Select Waveshare 0.91″ OLED</button>}
+      </div></div>)}
   </div>;
 }
 
@@ -60,7 +103,8 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
   const [error,setError]=useState('');
   const stage=useRef(null);
   const [compact,setCompact]=useState(false);
-  useEffect(()=>{
+  React.useLayoutEffect(()=>{
+    setCompact(stage.current.clientWidth<630);
     const observer=new ResizeObserver(([entry])=>setCompact(entry.contentRect.width<630));
     observer.observe(stage.current);
     return ()=>observer.disconnect();
@@ -84,7 +128,7 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
     } catch {setError('Save failed. Try the full-screen guide.');}
   }
   return <>
-    <div className="wp-stop"><TriangleAlert aria-hidden="true" size={20}/><div><strong>Power off before wiring.</strong> Use regulated 3.3 V only. Check available current and both pin labels. Never connect 5 V to these lines.</div></div>
+    <div className="wp-stop"><TriangleAlert aria-hidden="true" size={20}/><div><strong>Power off before wiring.</strong> {plan.ext?'SKU 14657 only. Use 5VOUT for VCC and 3.3 V for signals. Verify U2 and both pull-ups first.':'Use regulated 3.3 V only. Never connect 5 V to these lines.'} Check available current and both pin labels.</div></div>
     <section className="wp-panel" aria-label="Connection diagram">
       <div className="wp-bar">
         <div className="wp-meta" role="status"><strong>{bus}</strong><span>{required.length} wires{rows.length>required.length?' + '+(rows.length-required.length)+' optional':''}</span></div>
@@ -133,7 +177,7 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
           <span className="wp-role"><i style={{background:r.color}}/>{r.purpose}{r.optional&&<em>Optional</em>}</span>
         </label>)}
       </div>
-      <div className="wp-caption">{finished===required.length?'Required wires checked. Review optional lines and power checks before connecting USB.':'Check a row to mark the wire and highlight its path. Changing either model clears these checks.'}</div>
+      <div className="wp-caption">{finished===required.length?'Required wires checked. Review optional lines and power checks before applying power.':'Check a row to mark the wire and highlight its path. Changing either model clears these checks.'}</div>
     </section>
     <div className="wp-pair">
       <section><h2>Driver setup</h2><p>{module.setup}</p><p>{module.spare}</p>
@@ -149,7 +193,7 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
   </>;
 }
 
-function CompactDrawing({plan:{host,module,rows,bus},focus,zoom}){
+function CompactDrawing({plan:{host,module,rows,bus,power,ext},focus,zoom}){
   const end=96+rows.length*56;
   const title=host.name+' to '+module.name;
   return <svg xmlns="http://www.w3.org/2000/svg" data-zoom-content="" role="img" aria-label={title}
@@ -159,7 +203,7 @@ function CompactDrawing({plan:{host,module,rows,bus},focus,zoom}){
     <rect width="100%" height="100%" fill="#f8fafb"/>
     <g fontSize="16" fontWeight="700" fill="#132c3e">
       <text x="12" y="25">{host.name}</text><text x="12" y="48">{module.name}</text>
-      <text x="12" y="78" fontSize="13">BOARD</text><text x="210" y="78" textAnchor="middle">{bus} · 3.3 V</text>
+      <text x="12" y="78" fontSize="13">BOARD</text><text x="210" y="78" textAnchor="middle">{bus} · {ext?'5 V VCC':'3.3 V'}</text>
       <text x="408" y="78" fontSize="13" textAnchor="end">MODULE</text>
     </g>
     {rows.map((r,i)=>{
@@ -173,21 +217,21 @@ function CompactDrawing({plan:{host,module,rows,bus},focus,zoom}){
           <text x="68" y={y-2}>{r.board}</text>
           <text x="68" y={y+16} fontSize="14" fontWeight="400">{r.location}</text>
           <text x="203" y={y+6}>{r.signal} {arrows[r.dir]}</text>
-          <text x="345" y={y+(r.optional?-2:6)} fontSize={r.pin.length>10?14:17}>{r.pin}</text>
+          <text x="345" y={y+(r.optional?-2:6)} fontSize={r.pin.length>11?13:r.pin.length>9?15:17}>{r.pin}</text>
           {r.optional&&<text x="345" y={y+15} fontSize="11">OPTIONAL</text>}
         </g>
       </g>;
     })}
     <g fill="#172631" fontSize="14">
-      <text x="12" y={end+12} fontWeight="700">Power off · 3.3 V only · Check available current.</text>
+      <text x="12" y={end+12} fontWeight="700">Power off · {power}{!ext&&' · Check available current.'}</text>
       <text x="12" y={end+33}>Use labels. Rows do not show physical order.</text>
-      <text x="12" y={end+54}>Dashed wires depend on the driver.</text>
+      <text x="12" y={end+54}>{ext?'SKU 14657 only. Check U2 and 3.3 V pull-ups.':'Dashed wires depend on the driver.'}</text>
       <text x="12" y={end+76} fontSize="12">Black Wire · Valleytech Solutions · 2026 · No bench test</text>
     </g>
   </svg>;
 }
 
-function Drawing({plan:{host,module,rows,bus},focus,zoom}){
+function Drawing({plan:{host,module,rows,bus,power,ext},focus,zoom}){
   const end=96+rows.length*50;
   const title=host.name+' to '+module.name;
   return <svg xmlns="http://www.w3.org/2000/svg" data-zoom-content="" role="img" aria-label={title}
@@ -202,9 +246,9 @@ function Drawing({plan:{host,module,rows,bus},focus,zoom}){
       <text x="566" y="43" fill="#9fdacc">02 / {module.type.toUpperCase()}</text>
     </g>
     <g fill="#fff" fontSize="16" fontWeight="700">
-      <text x="38" y="68">{host.name}</text><text x="566" y="68">{module.name}</text>
+      <text x="38" y="68" fontSize={host.name.length>27?15:16}>{host.name}</text><text x="566" y="68" fontSize={module.name.length>30?14:16}>{module.name}</text>
     </g>
-    <text x="440" y="52" fontSize="18" fontWeight="700" textAnchor="middle" fill="#253946">{bus} · 3.3 V</text>
+    <text x="440" y="52" fontSize="18" fontWeight="700" textAnchor="middle" fill="#253946">{bus} · {ext?'5 V VCC':'3.3 V'}</text>
     {rows.map((r,i)=>{
       const y=111+i*50;
       return <g key={r.role} data-wire={r.role} opacity={focus&&focus!==r.role?0.43:1}>
@@ -223,7 +267,7 @@ function Drawing({plan:{host,module,rows,bus},focus,zoom}){
       </g>;
     })}
     <g fill="#263a48" fontSize="14">
-      <text x="20" y={end+28} fontWeight="700">POWER OFF   /   3.3 V ONLY   /   Follow labels, not row order. Dashed lines depend on your driver.</text>
+      <text x="20" y={end+28} fontWeight="700">POWER OFF   /   {power.toUpperCase()}   /   Follow labels, not row order. {ext?'SKU 14657 only. Check U2 and pull-ups.':'Dashed lines depend on your driver.'}</text>
       <text x="20" y={end+49}>Confirm the exact revision, spare current and common ground. Configure your driver to match these pins.</text>
       <text x="20" y={end+68} fontSize="12">BLACK WIRE   /   Valleytech Solutions   ·   2026   ·   Documentation review only   ·   No bench test</text>
     </g>

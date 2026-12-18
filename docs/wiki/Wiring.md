@@ -1,8 +1,18 @@
 # Wiring & protocols
 
-[Open the wiring planner](https://valleytech-black-wire-guide.pages.dev/?tab=planner) to match a supported board with one 3.3 V module. Zoom in to read the host pin labels and signal names. Use the checklist as you wire. Check the linked sources before applying power. These plans cover the exact variants shown and have not been bench tested.
+[Open the wiring planner](https://valleytech-black-wire-guide.pages.dev/?tab=planner), choose your exact host and select one compatible module. Hosts include selected ESP32 and ESP8266 boards, Raspberry Pi computers and Picos, Seeed XIAO, Teensy, M5Stack and Flipper Zero. Available plans vary by board, interface and power requirements.
 
-ESP32 examples · [CC1101 radio](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=cc1101-sma) · [nRF24L01+ radio](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=nrf24) · [I²C OLED](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=oled-091) · [SPI IPS display](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=ips-154)
+Disconnect power and batteries before wiring. Zoom in to match the pin labels and check off each wire to highlight its path. Arrows show signal direction. Connect UART TX to RX and RX to TX. For e-paper, BUSY goes from the display to a host input.
+
+Use a common ground and check the available current against peak demand. Plans use a 3.3 V supply except for the Cardputer pairing below. For I²C sensors and displays, check the combined pull-ups to 3.3 V and confirm the 7-bit address is free. On the Arduino Nano 33 IoT, the planner blocks factory addresses 0x60, 0x6A and 0x6B to avoid onboard conflicts.
+
+Cardputer-Adv and CardputerZero support only the Waveshare 0.91″ OLED (SKU 14657) in this planner. Check that 0x3C is free. Connect EXT.6 (5VOUT) to OLED VCC only. Leave EXT.2 (5VIN) open. This OLED has onboard 3.3 V pull-ups. Never apply 5 V to the data or clock line.
+
+Check the model, connector orientation, driver settings and linked manufacturer sources before applying power. These plans have been checked against documentation and have not been bench tested.
+
+Radio and display plans · [ESP32 + CC1101](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=cc1101-sma) · [ESP32 + nRF24L01+](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=nrf24) · [ESP32 + I²C OLED](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=oled-091) · [ESP32 + SPI IPS display](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=ips-154)
+
+More wiring plans · [Raspberry Pi 4 B + ADS1115](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=pi-4-model-b&module=adafruit-ads1115) · [Pico 2 W + TEL0157 GNSS](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=pico-2-w&module=tel0157) · [ESP32-S3 + 1.54″ e-Paper (B)](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32-s3&module=ws-d0854e2e3aac) · [CardputerZero + Waveshare OLED](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=cardputer-zero&module=oled-091)
 
 ## Protocol guides
 

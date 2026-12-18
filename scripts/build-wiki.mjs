@@ -6,6 +6,7 @@ const appVersion=JSON.parse(await fs.readFile(new URL('../package.json',import.m
 import {coverageLabels} from '../src/pin-coverage.mjs';
 import {restoreAssetNotes} from '../src/asset-notes.mjs';
 import {wiringHTML,wiringMarkdown} from './wiring-wiki.mjs';
+import {blockedReason,routeFor} from '../src/wiring-planner.mjs';
 
 const site='https://valleytech-black-wire-guide.pages.dev';
 const title="The Black Wire Maker's Technical Reference Guide";
@@ -14,16 +15,31 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const link=(url,label)=>`<a href="${escape(referenceSourceURL(url))}">${escape(label)}</a>`;
 const list=(items,ordered=false)=>{const tag=ordered?'ol':'ul';return `<${tag}>${items.map(s=>`<li>${escape(s)}</li>`).join('')}</${tag}>`;};
 const plannerExamples = [
- ['cc1101-sma', 'CC1101 radio'], ['nrf24', 'nRF24L01+ radio'],
- ['oled-091', 'I²C OLED'], ['ips-154', 'SPI IPS display']
+ ['esp32', 'cc1101-sma', 'ESP32 + CC1101'],
+ ['esp32', 'nrf24', 'ESP32 + nRF24L01+'],
+ ['esp32', 'oled-091', 'ESP32 + I²C OLED'],
+ ['esp32', 'ips-154', 'ESP32 + SPI IPS display'],
+ ['pi-4-model-b', 'adafruit-ads1115', 'Raspberry Pi 4 B + ADS1115'],
+ ['pico-2-w', 'tel0157', 'Pico 2 W + TEL0157 GNSS'],
+ ['esp32-s3', 'ws-d0854e2e3aac', 'ESP32-S3 + 1.54″ e-Paper (B)'],
+ ['cardputer-zero', 'oled-091', 'CardputerZero + Waveshare OLED']
 ];
 function plannerSection(base, formatLink) {
  const route = base + '?tab=planner';
  const open = formatLink(route, 'Open the wiring planner');
- const examples = plannerExamples.map(([id, label]) => formatLink(`${route}&host=esp32&module=${id}`, label)).join(' · ');
+ const examples = plannerExamples.map(([host, id, label]) => {
+  const reason = blockedReason(host, id);
+  if (reason) throw new Error(`Unavailable wiki plan for ${host} + ${id} (${reason})`);
+  return formatLink(base + routeFor(host, id), label);
+ });
  return [
-  `${open} to match a supported board with one 3.3 V module. Zoom in to read the host pin labels and signal names. Use the checklist as you wire. Check the linked sources before applying power. These plans cover the exact variants shown and have not been bench tested.`,
-  `ESP32 examples · ${examples}`
+  `${open}, choose your exact host and select one compatible module. Hosts include selected ESP32 and ESP8266 boards, Raspberry Pi computers and Picos, Seeed XIAO, Teensy, M5Stack and Flipper Zero. Available plans vary by board, interface and power requirements.`,
+  'Disconnect power and batteries before wiring. Zoom in to match the pin labels and check off each wire to highlight its path. Arrows show signal direction. Connect UART TX to RX and RX to TX. For e-paper, BUSY goes from the display to a host input.',
+  'Use a common ground and check the available current against peak demand. Plans use a 3.3 V supply except for the Cardputer pairing below. For I²C sensors and displays, check the combined pull-ups to 3.3 V and confirm the 7-bit address is free. On the Arduino Nano 33 IoT, the planner blocks factory addresses 0x60, 0x6A and 0x6B to avoid onboard conflicts.',
+  'Cardputer-Adv and CardputerZero support only the Waveshare 0.91″ OLED (SKU 14657) in this planner. Check that 0x3C is free. Connect EXT.6 (5VOUT) to OLED VCC only. Leave EXT.2 (5VIN) open. This OLED has onboard 3.3 V pull-ups. Never apply 5 V to the data or clock line.',
+  'Check the model, connector orientation, driver settings and linked manufacturer sources before applying power. These plans have been checked against documentation and have not been bench tested.',
+  `Radio and display plans · ${examples.slice(0,4).join(' · ')}`,
+  `More wiring plans · ${examples.slice(4).join(' · ')}`
  ];
 }
 

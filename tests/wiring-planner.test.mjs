@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import {safeSourceURL} from '../src/hardware-links.mjs';
-import {hosts, modules, planWiring} from '../src/wiring-planner.mjs';
+import {hosts, modules, blockedReason, planWiring} from '../src/wiring-planner.mjs';
 
 // Expected contacts come from the module connector drawings, independently of the planner.
 // These lists follow contact numbers on the radios. The order of the UI rows is immaterial.
@@ -67,10 +67,15 @@ test('each pairing uses distinct contacts, correct directions and explicit optio
     power: ['rail'], gnd: ['rail'], sda: ['both'], scl: ['out', 'both'],
     mosi: ['out'], miso: ['in'], sck: ['out'], cs: ['out'], ce: ['out'],
     gdo0: ['in'], gdo2: ['in'], irq: ['in'], dc: ['out'], reset: ['out'],
+    busy: ['in'], tx: ['out'], rx: ['in'],
   };
   for (const host of hosts) for (const mod of modules) {
     const pair = host.id + ' / ' + mod.id;
     const plan = planWiring(host.id, mod.id);
+    if (blockedReason(host.id,mod.id)) {
+      assert.equal(plan,null,pair);
+      continue;
+    }
     assert.equal(plan?.host.id, host.id, pair);
     assert.equal(plan.module.id, mod.id, pair);
     const {rows} = plan;
@@ -79,7 +84,7 @@ test('each pairing uses distinct contacts, correct directions and explicit optio
       assert.ok(keys.every(Boolean), pair + ' missing ' + field);
       assert.equal(new Set(keys).size, rows.length, pair + ' duplicate ' + field);
     }
-    const expected = radios[mod.id]?.[1] ?? Object.keys(breakouts[mod.id]);
+    const expected = radios[mod.id]?.[1] ?? Object.keys(breakouts[mod.id] ?? mod.contacts);
     assert.deepEqual(new Set(rows.map(row => row.role)), new Set(expected), pair);
     for (const row of rows) {
       const what = pair + ' ' + row.role;
@@ -127,4 +132,48 @@ test('ESP32 DevKitC V4, S3 and Pico keep their own bus and auxiliary pins', () =
       }
     }
   }
+});
+
+test('all routes are reachable and power exceptions are confined to two regulated OLED plans', () => {
+  const found=new Set(), counts={'I²C':0,SPI:0,UART:0};
+  for (const host of hosts) for (const mod of modules) {
+    const plan=planWiring(host.id,mod.id);
+    const card=['cardputer-adv','cardputer-zero'].includes(host.id);
+    if (card) assert.equal(!!plan,mod.id==='oled-091');
+    if (!plan) continue;
+    counts[mod.bus]++;
+    found.add(host.id);
+    found.add(mod.id);
+    const rows=byRole(host.id,mod.id);
+    assert.equal(rows.power.signal,card?'5 V':'3.3 V');
+    assert.equal(plan.ext,card);
+    assert.ok(plan.checks.length===4 && plan.checks.every(Boolean));
+    if (card) {
+      assert.deepEqual(['gnd','power','sda','scl'].map(r=>rows[r].location),['EXT.4','EXT.6','EXT.8','EXT.10']);
+      assert.equal(rows.power.pin,'P1.4 · VCC');
+      assert.match(plan.power,/5 V to VCC only/);
+    }
+    if (mod.bus==='I²C') assert.deepEqual(Object.keys(rows).sort(),['gnd','power','scl','sda']);
+    if (mod.bus==='UART') {
+      assert.equal(rows.tx.pin,'P3.2 · C/R');
+      assert.equal(rows.rx.pin,'P3.1 · D/T');
+    }
+    if (mod.bus==='SPI') assert.ok(rows.sck && rows.mosi && rows.cs);
+  }
+  assert.equal(found.size,hosts.length+modules.length);
+  assert.deepEqual(counts,{'I²C':3757,SPI:2281,UART:28});
+});
+
+test('reserved addresses, unsupported rails, missing BUSY and absent buses withhold diagrams', () => {
+  for (const [h,m] of [['nano-iot','adafruit-vcnl4030'],['nano-iot','adafruit-vcnl4040'],
+    ['teensy-lc','ips-154'],['xiao-c3','ws-d0854e2e3aac'],['atom-lite','nrf24'],
+    ['nodemcu-devkit-1-0','tel0157'],['cardputer-zero','oled-326'],['cardputer-adv','bme280']]) {
+    assert.ok(blockedReason(h,m),h+' '+m);
+    assert.equal(planWiring(h,m),null);
+  }
+  assert.ok(planWiring('teensy-4-1','ips-154'));
+  assert.ok(planWiring('xiao-c3','ips-154'));
+  assert.equal(byRole('pico-2-w','ws-d0854e2e3aac').busy.board,'GP22');
+  assert.equal(byRole('esp32','tel0157').tx.board,'GPIO17');
+  assert.equal(byRole('esp32','tel0157').rx.board,'GPIO16');
 });

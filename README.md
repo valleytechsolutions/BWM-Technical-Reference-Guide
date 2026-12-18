@@ -21,17 +21,17 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.17.0/Black-Wire-0.17.0-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.18.0/Black-Wire-0.18.0-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
 
-## Wiring planner / 0.17.0
+## Wiring planner / 0.18.0
 
 [Choose a board and module](https://valleytech-black-wire-guide.pages.dev/?tab=planner) to see which pins to connect. Pick the exact hardware on your bench. Zoom in on the diagram, match the labels on the host board to the module signals and use the checklist as you wire.
 
 Try an ESP32 with a [CC1101 radio](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=cc1101-sma), [nRF24L01+ radio](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=nrf24), [0.91-inch I²C OLED](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=oled-091) or [1.54-inch SPI IPS display](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=ips-154).
 
-Each plan covers one 3.3 V module and the exact board variant shown. Check the linked manufacturer sources and your connector orientation before applying power. The plans have not been bench tested. [Read the wiring planner notes](docs/RELEASE-0.17.0.md).
+Search 81 hosts and 84 modules, then choose **Compatible modules only** to narrow the list. Each plan covers one module. Signals use 3.3 V. For the two Cardputer models, the only supported connection uses 5VOUT for the regulated Waveshare 14657 OLED supply. Check the linked manufacturer sources and your connector orientation before applying power. The plans have not been bench tested. [Read the wiring planner notes](docs/RELEASE-0.18.0.md).
 
 ## Cardputer Zero and GPIO headers / 0.16.25
 
