@@ -16,6 +16,7 @@ function breakout(id, name, record, address, row, pullups, spare, guide, type = 
     : 'Verify both pull-ups to 3.3 V before use.';
   return {
     id, name, record, address, type, bus: 'I²C', connector: 'Edge header', contacts,
+    pullupOhms:pullups ? pullups*1000 : undefined,
     note: 'Match the component face, ' + side + ' · ' + row + '. Wire only the four listed connections.',
     setup: 'Use 3.3 V for supply and logic. Factory 7-bit address ' + address + '. ' + resistors + ' Both lines idle high.',
     spare,

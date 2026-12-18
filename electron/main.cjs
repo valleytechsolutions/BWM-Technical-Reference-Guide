@@ -6,6 +6,7 @@ const {pathToFileURL}=require('node:url');
 const {contained,externalURL}=require('./paths.cjs');
 const {LibraryCache}=require('./library-cache.cjs');
 const {Updates}=require('./updates.cjs');
+const {checkUpdateSpace}=require('./update-space.cjs');
 protocol.registerSchemesAsPrivileged([{scheme:'blackwire',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true,corsEnabled:true}}]);
 app.setName('Black Wire Technical Reference Guide');
 if(process.env.BLACKWIRE_TEST_DATA)app.setPath('userData',process.env.BLACKWIRE_TEST_DATA);
@@ -54,7 +55,11 @@ app.whenReady().then(async()=>{
  cache.initialize().catch(()=>{cache.error='The offline library could not be scanned. Check disk space and permissions, then reopen the app.';cache.changed();});
  const autoUpdater=require('./desktop-updater.cjs').desktopUpdater();
  const supported=app.isPackaged&&(process.platform==='win32'||(process.platform==='linux'&&(!process.env.APPIMAGE&&await fs.access(path.join(process.resourcesPath,'package-type')).then(()=>true,()=>false))));
- updates=new Updates({updater:autoUpdater,version:app.getVersion(),supported:!!supported,beforeInstall:async()=>{await writeQueue;if(saveFailure)throw Error('The workbench must be saved before installing an update');cache.pause();}});
+ const checkSpace=action=>checkUpdateSpace({action,platform:process.platform,locations:[
+  ['Windows update cache',process.env.LOCALAPPDATA],['Temporary storage',app.getPath('temp')],
+  ['Application drive',path.dirname(process.execPath)]
+ ]});
+ updates=new Updates({updater:autoUpdater,version:app.getVersion(),supported:!!supported,checkSpace,beforeInstall:async()=>{await writeQueue;if(saveFailure)throw Error('The workbench must be saved before installing an update');cache.pause();}});
  protocol.handle('blackwire',async request=>{
    try{
     const url=new URL(request.url);if(url.hostname!=='app')return new Response('Not found',{status:404});

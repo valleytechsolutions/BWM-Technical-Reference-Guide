@@ -161,7 +161,7 @@ test('all routes are reachable and power exceptions are confined to two regulate
     if (mod.bus==='SPI') assert.ok(rows.sck && rows.mosi && rows.cs);
   }
   assert.equal(found.size,hosts.length+modules.length);
-  assert.deepEqual(counts,{'I²C':3757,SPI:2281,UART:28});
+  assert.deepEqual(counts,{'I²C':17683,SPI:6269,UART:110});
 });
 
 test('reserved addresses, unsupported rails, missing BUSY and absent buses withhold diagrams', () => {

@@ -6,7 +6,7 @@ const appVersion=JSON.parse(await fs.readFile(new URL('../package.json',import.m
 import {coverageLabels} from '../src/pin-coverage.mjs';
 import {restoreAssetNotes} from '../src/asset-notes.mjs';
 import {wiringHTML,wiringMarkdown} from './wiring-wiki.mjs';
-import {blockedReason,routeFor} from '../src/wiring-planner.mjs';
+import {maxModules,planProject,planRoute,readPlan} from '../src/planner-project.mjs';
 
 const site='https://valleytech-black-wire-guide.pages.dev';
 const title="The Black Wire Maker's Technical Reference Guide";
@@ -24,20 +24,36 @@ const plannerExamples = [
  ['esp32-s3', 'ws-d0854e2e3aac', 'ESP32-S3 + 1.54″ e-Paper (B)'],
  ['cardputer-zero', 'oled-091', 'CardputerZero + Waveshare OLED']
 ];
+const projectExamples = [
+ ['pico-2-w', ['bme280','oled-091','adafruit-ds3231','tel0157'], 'Pico 2 W field station'],
+ ['esp32', ['nrf24','ips-154','adafruit-ads1115'], 'ESP32 radio and display']
+];
 function plannerSection(base, formatLink) {
  const route = base + '?tab=planner';
  const open = formatLink(route, 'Open the wiring planner');
- const examples = plannerExamples.map(([host, id, label]) => {
-  const reason = blockedReason(host, id);
-  if (reason) throw new Error(`Unavailable wiki plan for ${host} + ${id} (${reason})`);
-  return formatLink(base + routeFor(host, id), label);
- });
+ function example([host, selection, label]) {
+  const ids = Array.isArray(selection) ? selection : [selection];
+  const {reason} = planProject(host, ids);
+  if (reason) throw new Error(`Unavailable wiki plan for ${label} (${reason})`);
+  const query = planRoute(host, ids);
+  const [board,...modules] = readPlan(query);
+  if (board !== host || modules.length !== ids.length || modules.some((id,i) => id !== ids[i]))
+   throw new Error(`Wiki link changed the selected hardware for ${label}`);
+  return formatLink(base + query, label);
+ }
+ const examples = plannerExamples.map(example);
+ const [fieldStation,radio] = projectExamples.map(example);
  return [
-  `${open}, choose your exact host and select one compatible module. Hosts include selected ESP32 and ESP8266 boards, Raspberry Pi computers and Picos, Seeed XIAO, Teensy, M5Stack and Flipper Zero. Available plans vary by board, interface and power requirements.`,
-  'Disconnect power and batteries before wiring. Zoom in to match the pin labels and check off each wire to highlight its path. Arrows show signal direction. Connect UART TX to RX and RX to TX. For e-paper, BUSY goes from the display to a host input.',
-  'Use a common ground and check the available current against peak demand. Plans use a 3.3 V supply except for the Cardputer pairing below. For I²C sensors and displays, check the combined pull-ups to 3.3 V and confirm the 7-bit address is free. On the Arduino Nano 33 IoT, the planner blocks factory addresses 0x60, 0x6A and 0x6B to avoid onboard conflicts.',
+  `${open} and choose your exact board and first module. Select “Add module” to combine up to ${maxModules} distinct modules where supported. Select a letter to change that module or use the × beside it to remove it. Turn on “Compatible modules only” to filter choices for that slot.`,
+  'Supported hosts include selected ESP32 and ESP8266 boards, Raspberry Pi computers and Picos, Seeed XIAO, Teensy, M5Stack, LILYGO, Heltec and Flipper Zero. Check the hardware revision before choosing a plan.',
+  `${fieldStation} shares I²C across a BME280 sensor, OLED and DS3231 clock. A TEL0157 GNSS receiver uses UART. Select a shared connection to highlight every branch.`,
+  `${radio} pairs an nRF24L01+ radio and a write-only IPS display on SPI, with an ADS1115 on I²C. Use the display control pins shown in this project when configuring the driver. They differ from the single-display plan.`,
+  'Disconnect power and batteries before wiring. Follow the printed labels and connector orientation. Zoom in and check off each wire. Arrows show signal direction. Cross UART TX and RX. For e-paper, BUSY goes from the display to a host input.',
+  'For a multi-module project, open “Check the power budget”. Enter the current available on the 3.3 V rail after the board’s own load and the peak draw of each module in mA. Missing values leave the estimate unverified. The diagram is hidden if the combined peaks reach or exceed the budget. Allow for startup peaks and regulator heating. Changing hardware resets these entries.',
+  'Use a common ground and keep regulator outputs separate. Confirm I²C addresses are free and check the combined pull-ups to 3.3 V. The planner checks factory addresses and known onboard conflicts. It reserves both 0x3C and 0x3D for OLED models with either setting.',
+  'Projects support one UART pair. Only boards with a second set of control pins can use two SPI devices. One must be a write-only display. Only one device may return data on MISO. Some boards have single-module plans only.',
   'Cardputer-Adv and CardputerZero support only the Waveshare 0.91″ OLED (SKU 14657) in this planner. Check that 0x3C is free. Connect EXT.6 (5VOUT) to OLED VCC only. Leave EXT.2 (5VIN) open. This OLED has onboard 3.3 V pull-ups. Never apply 5 V to the data or clock line.',
-  'Check the model, connector orientation, driver settings and linked manufacturer sources before applying power. These plans have been checked against documentation and have not been bench tested.',
+  'Check the linked manufacturer sources before applying power. The plans are based on documentation. The combinations have not been bench tested. Web project links share the hardware selection only.',
   `Radio and display plans · ${examples.slice(0,4).join(' · ')}`,
   `More wiring plans · ${examples.slice(4).join(' · ')}`
  ];
@@ -56,7 +72,7 @@ export async function buildWiki(out,base='/') {
   const dest=path.join(out,route,'index.html');await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,html);paths.push(url);
  };
  const cards=items=>`<div class="wiki-grid">${items.map(({url,title,description})=>`<a class="wiki-card" href="${escape(referenceSourceURL(url))}"><h2>${escape(title)} <span aria-hidden="true">↗</span></h2><p>${escape(description)}</p></a>`).join('')}</div>`;
- await page('wiki/','The maker reference wiki','Find a reference, understand its limits and get back to building. Guides and catalog directories you can read without opening the app.',cards([{url:base+'wiki/wiring/',title:'Wiring & protocols',description:'Connection diagrams for Ethernet, telephone jacks, serial buses, debugging and RFID/NFC.'},...articles.map(a=>({...a,url:base+'wiki/'+a.slug+'/'}))])+`<h2>Browse the catalog</h2>`+cards([{url:base+'wiki/boards/',title:'Board & device directory',description:`${catalog.boards.length.toLocaleString('en-US')} board and device listings, grouped by family, with documentation status.`},{url:base+'wiki/modules/',title:'Displays, sensors & modules',description:`${catalog.makerParts.length} maker records, grouped by purpose, including power and charging.`}])+`<p class="note">These counts include family records and documentation gaps. They are not a count of fully verified pinouts. ${link(base+'wiki/coverage-and-sources/','Read the coverage policy')}.</p>`);
+await page('wiki/','The maker reference wiki','Find a reference, understand its limits and get back to building. Guides and catalog directories you can read without opening the app.',cards([{url:base+'wiki/wiring/',title:'Wiring & protocols',description:'Plan a multi-module project or browse wiring diagrams for Ethernet, phone jacks, serial buses, debugging and RFID/NFC.'},...articles.map(a=>({...a,url:base+'wiki/'+a.slug+'/'}))])+`<h2>Browse the catalog</h2>`+cards([{url:base+'wiki/boards/',title:'Board & device directory',description:`${catalog.boards.length.toLocaleString('en-US')} board and device listings, grouped by family, with documentation status.`},{url:base+'wiki/modules/',title:'Displays, sensors & modules',description:`${catalog.makerParts.length} maker records, grouped by purpose, including power and charging.`}])+`<p class="note">These counts include family records and documentation gaps. They are not a count of fully verified pinouts. ${link(base+'wiki/coverage-and-sources/','Read the coverage policy')}.</p>`);
  const planner = plannerSection(base, link).map(text => `<p>${text}</p>`).join('');
  await page('wiki/wiring/','Wiring & protocols','Connection diagrams, signal tables and practical checks. Each guide states its scope and original sources.',planner+cards((catalog.wiringGuides||[]).map(g=>({url:base+'wiki/wiring/'+g.id+'/',title:g.name,description:g.summary})))+`<p class="note">Original Black Wire diagrams explain connections. They are not additional physical board pinouts or independent electrical certifications.</p>`,'CollectionPage');
  for(const g of catalog.wiringGuides||[])await page('wiki/wiring/'+g.id+'/',g.name,g.summary,wiringHTML(g,catalog,base));
@@ -111,5 +127,5 @@ export async function buildWikiMarkdown(out='docs/wiki') {
   const text=`# ${a.title}\n\n${a.description}\n\n`+a.sections.map(s=>`## ${s.heading}\n\n${s.text?s.text+'\n\n':''}${(s.items||s.steps||[]).map((t,i)=>(s.steps?`${i+1}. `:'- ')+t).join('\n')}${(s.items||s.steps)?'\n\n':''}${(s.links||[]).map(([t,u])=>`[${t}](${u})`).join(' · ')}`).join('\n\n')+`\n\n[Read the public wiki](${site}/wiki/${a.slug}/) · [Open the guide](${site}/)\n`;
   await fs.writeFile(path.join(out,a.slug+'.md'),text);
  }
- await fs.writeFile(path.join(out,'Home.md'),`# The Black Wire Maker's Technical Reference Guide\n\nBoard pinouts, manufacturer source files and power data. Every reference keeps its source, revision and review status.\n\n[Open the guide](${site}/) · [Public reference wiki](${site}/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)\n\n- [Wiring planner](${site}/?tab=planner) — Match one board to one module and check the wiring pin by pin.\n- [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.\n${articles.map(a=>`- [${a.title}](${a.slug}.md) — ${a.description}`).join('\n')}\n\n[Board directory](${site}/wiki/boards/) · [Displays, sensors & modules](${site}/wiki/modules/)\n\nFirst Edition / 2026. Coverage includes incomplete and family records; see the coverage policy.\n`);
+ await fs.writeFile(path.join(out,'Home.md'),`# The Black Wire Maker's Technical Reference Guide\n\nBoard pinouts, manufacturer source files and power data. Every reference keeps its source, revision and review status.\n\n[Open the guide](${site}/) · [Public reference wiki](${site}/wiki/) · [Windows downloads](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases)\n\n- [Wiring planner](${site}/?tab=planner) — Combine compatible modules, trace shared pins and check the power budget.\n- [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.\n${articles.map(a=>`- [${a.title}](${a.slug}.md) — ${a.description}`).join('\n')}\n\n[Board directory](${site}/wiki/boards/) · [Displays, sensors & modules](${site}/wiki/modules/)\n\nFirst Edition / 2026. Coverage includes incomplete and family records; see the coverage policy.\n`);
 }

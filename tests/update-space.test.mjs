@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {checkUpdateSpace} from '../electron/update-space.cjs';
+import {Updates} from '../electron/updates.cjs';
+const locations=[['Cache','C:/private/user'],['Application','D:/private/install']];
+const fake=(c,d)=>async dir=>({bsize:4096n,bavail:BigInt(dir.startsWith('C')?c:d)*256n});
+test('Windows checks the cache and app separately and fails closed without leaking paths',async()=>{
+ const check=(stat,action='install',platform='win32')=>checkUpdateSpace({locations,stat,action,platform});
+ assert.match(await check(fake(302,5000)),/Cache on C: has 302 MiB/);
+ assert.match(await check(fake(5000,301)),/Application on D:/);
+ assert.equal(await check(fake(1536,1536)),'');
+ assert.match(await check(fake(2047,6000),'download'),/2048/);
+ assert.equal(await check(fake(2048,2048),'download'),'');
+ assert.equal(await check(fake(0,0),'download','linux'),'');
+ const warning=await check(async()=>{throw Error('private');});
+ assert.match(warning,/Cannot verify/);
+ assert.doesNotMatch(warning,/private/);
+});
+test('low space pauses before download or quit and preserves the retry action',async()=>{
+ const engine=new EventEmitter(),calls=[];
+ engine.checkForUpdates=async()=>engine.emit('update-available',{version:'1.2.3'});
+ engine.downloadUpdate=async()=>{calls.push('download');engine.emit('update-downloaded',{version:'1.2.3'});};
+ engine.quitAndInstall=()=>calls.push('quit');
+ let ok=false;
+ const updates=new Updates({updater:engine,version:'1.2.2',supported:true,checkSpace:async()=>ok?'':'Space required',beforeInstall:async()=>calls.push('save')});
+ await updates.action('check');await updates.action('download');
+ assert.deepEqual(calls,[]);assert.equal(updates.state.phase,'available');
+ assert.equal(updates.state.error,'Space required');
+ ok=true;await updates.action('download');ok=false;
+ await updates.action('install');assert.deepEqual(calls,['download']);
+ assert.equal(updates.state.phase,'ready');assert.equal(updates.state.error,'Space required');
+ ok=true;await updates.action('install');assert.deepEqual(calls,['download','save','quit']);
+});

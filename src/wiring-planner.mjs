@@ -1,3 +1,6 @@
+import {espExpansion} from './planner-esp-expansion.mjs';
+import {boardExpansion} from './planner-board-expansion.mjs';
+import {moduleExpansion} from './planner-module-expansion.mjs';
 import {espHosts} from './planner-hosts.mjs';
 import {deviceHosts} from './planner-devices.mjs';
 import {displays} from './planner-displays.mjs';
@@ -68,7 +71,7 @@ export const hosts = [
   },'Use only Nano 33 IoT. The onboard D13 LED shares SCK. COPI is MOSI and CIPO is MISO.',
   'https://docs.arduino.cc/resources/pinouts/ABX00027-full-pinout.pdf',
   [['Arduino · shared bus','https://docs.arduino.cc/resources/datasheets/ABX00027-datasheet.pdf#page=7']]),
-  ...espHosts,...deviceHosts
+  ...espHosts,...deviceHosts,...espExpansion,...boardExpansion
 ];
 
 const ebyte = 'https://www.ebyte.com/product/';
@@ -135,7 +138,7 @@ export const modules = [
     spare:'Leave CS, SDO and 3Vo open for the factory address. 3Vo is a regulator output.',
     sources:[['Adafruit · BME280 I²C pins','https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts']]
   },
-  ...displays,...sensors
+  ...displays,...sensors,...moduleExpansion
 ];
 
 const signals = {
@@ -171,6 +174,9 @@ const smallLoads=new Set(['bme280','cc1101-sma','cc1101-th','nrf24','nrf24-smd',
   'adafruit-bmp280','adafruit-mcp9808','adafruit-ads1115','adafruit-sht40','adafruit-bh1750',
   'adafruit-mcp4725','adafruit-tmp119','adafruit-mma8451','adafruit-lis3dh','adafruit-lps28']);
 
+const ambiguousOLED=new Set(['oled-326','oled-938']);
+export const addressesFor=m=>ambiguousOLED.has(m.id)?['0x3C','0x3D']:[...new Set([m.address,...(m.addresses||[])].filter(Boolean))];
+
 export function blockedReason(hostId,moduleId) {
   const host=boardsById.get(hostId), module=modulesById.get(moduleId);
   if(!host||!module)return 'Select both exact models to see a connection plan. Similar boards can wire power differently.';
@@ -178,8 +184,11 @@ export function blockedReason(hostId,moduleId) {
     return 'This EXT header exposes 5VOUT. Only the regulated Waveshare 0.91″ OLED (SKU 14657) has a reviewed plan here. Never connect 5 V to GPIO.';
   if(host.lowCurrent && !smallLoads.has(module.id))
     return 'This board has a 100 mA external rail. The selected module has no reviewed power budget here.';
-  if(host.id==='nano-iot' && ['0x60','0x6A','0x6B'].includes(module.address))
-    return 'Address '+module.address+' is reserved here for onboard hardware. This factory configuration could conflict.';
+  const reserved=host.id==='nano-iot'?['0x60','0x6A','0x6B']:host.reservedAddresses;
+  if(reserved && module.bus==='I²C'){
+    const hit=addressesFor(module).find(a=>reserved.some(r=>Number(r)===Number(a)));
+    if(hit)return 'Address '+hit+' is reserved here for onboard hardware. This factory configuration could conflict.';
+  }
   const roles=Object.keys(module.contacts);
   const pins=roles.map(role=>host.pins[slotOf(role)]);
   if(!roles.includes('power')||!roles.includes('gnd')||pins.some((pin,i)=>!signals[roles[i]]||!pin?.[0]||!pin[1]))

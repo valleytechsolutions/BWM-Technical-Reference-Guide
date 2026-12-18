@@ -1,18 +1,15 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,Cable,Search,Download,Maximize2,Minus,Plus,RotateCcw,TriangleAlert} from 'lucide-react';
+import {ArrowUpRight,Cable,Search,Download,Maximize2,X,Minus,Plus,RotateCcw,TriangleAlert} from 'lucide-react';
 import {hosts,modules,blockedReason,planWiring,routeFor,arrows} from './wiring-planner.mjs';
+import {planProject,planRoute,readPlan,moduleIndex,slotName,maxModules} from './planner-project.mjs';
+import ProjectConnections from './ProjectConnections.jsx';
 import {Kicker} from './Theme.jsx';
 import useReferenceNavigation from './useReferenceNavigation.js';
 import {webEdition} from './runtime.mjs';
 import './wiring-planner.css';
 
 export function initialPair(){
-  const params=new URLSearchParams(location.search);
-  if(params.get('tab')==='planner'&&(params.has('host')||params.has('module'))){
-    const one=(key,list)=>params.getAll(key).length===1?list.find(x=>x.id===params.get(key))?.id||'':'';
-    return [one('host',hosts),one('module',modules)];
-  }
-  return ['esp32','cc1101-sma'];
+  return readPlan(location.search);
 }
 
 const sorted = list => list.slice().sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
@@ -25,29 +22,56 @@ function matches(item,query){
 }
 
 export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,SourceLink,onProtocols}){
-  const [h,m]=pair;
-  const plan=planWiring(h,m);
+  const [start]=useState(initialPair);
+  const [h,...ids]=pair||start;
+  const [edit,setEdit]=useState(()=>ids.length-1);
+  const active=Math.min(edit,ids.length-1),m=ids[active],multi=ids.length>1;
+  const plan=multi?null:planWiring(h,m);
+  const project=multi?planProject(h,ids):null;
+  const selected=planRoute(h,ids);
+  const picker=useRef();
+  function replaceSlot(id){
+    return ids.map((other,i)=>i===active?id:other);
+  }
+  function changeHost(next){
+    setPair([next,...(!multi&&compatible&&next&&blockedReason(next,m)?['']:ids)]);
+    setQuery('');
+  }
+  function remove(index){
+    const rest=ids.filter((_,i)=>i!==index);
+    setPair([h,...rest]);setEdit(Math.max(0,Math.min(active,rest.length-1)));
+    setQuery('');
+  }
+  function add(){
+    if(!ids.every(Boolean)||ids.length>=maxModules)return;
+    setPair([h,...ids,'']);setEdit(ids.length);setQuery('');setCompatible(true);
+    picker.current?.focus();
+  }
   const [query,setQuery]=useState('');
   const [compatible,setCompatible]=useState(false);
-  const available=React.useMemo(()=>new Set(modules.filter(x=>!h||!blockedReason(h,x.id)).map(x=>x.id)),[h]);
+  const available=React.useMemo(()=>new Set(modules.filter(x=>{
+    if(!h)return true;
+    if(!multi)return !blockedReason(h,x.id);
+    return !planProject(h,replaceSlot(x.id).filter(Boolean)).reason;
+  }).map(x=>x.id)),[selected,active]);
   const visible=x=>!compatible||available.has(x.id);
   const results=query.trim()?[...boards,...modules.filter(visible)].filter(x=>matches(x,query)):[];
   function choose(item){
-    setPair(item.contacts?[h,item.id]:[item.id,compatible&&blockedReason(item.id,m)?'':m]);
+    if(item.contacts)setPair([h,...replaceSlot(item.id)]);else changeHost(item.id);
     setQuery('');
   }
   useEffect(()=>{
     if(!webEdition)return;
     const url=new URL(location.href);
-    url.search=routeFor(h,m);
+    url.search=selected;
     history.replaceState(null,'',url);
-  },[h,m]);
+  },[selected]);
   return <div className="planner">
     <header><Kicker>Workbench</Kicker><div className="wp-heading">
       <h1>Wiring planner</h1>
       <button className="text-link" onClick={onProtocols}>Wiring & protocols <ArrowUpRight size={16}/></button>
     </div>
-    <p>Match both model numbers before wiring. Each diagram connects one module to an otherwise free board.</p></header>
+    <p>Choose a board and up to six modules. Check the exact hardware revision before wiring.</p></header>
     <div className="wp-search">
       <label><Search size={17} aria-hidden="true"/>
         <input type="search" aria-label="Find a wiring model" value={query}
@@ -57,7 +81,7 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
       </label>
       <label><input type="checkbox" checked={compatible} onChange={e=>{
         setCompatible(e.target.checked);
-        if(e.target.checked&&m&&!available.has(m))setPair([h,'']);
+        if(!multi&&e.target.checked&&m&&!available.has(m))setPair([h,'']);
       }}/>Compatible modules only ({available.size})</label>
     </div>
     {query.trim()&&<div className="wp-results" aria-label="Wiring model matches">
@@ -70,25 +94,42 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
     </div>}
     <div className="wp-pickers">
       <label><span>01 &nbsp; Board or device</span>
-        <select value={h} onChange={e=>{
-          const next=e.target.value;
-          setPair([next,compatible&&next&&blockedReason(next,m)?'':m]);setQuery('');
-        }}>
+        <select value={h} onChange={e=>changeHost(e.target.value)}>
           <option value="">Choose your board</option>
           {boards.map(b=><option value={b.id} key={b.id}>{b.name}</option>)}
         </select>
       </label>
       <Cable aria-hidden="true" size={24}/>
-      <label><span>02 &nbsp; Module or display</span>
-        <select value={m} onChange={e=>{setPair([h,e.target.value]);setQuery('');}}>
+      <label><span>02 &nbsp; {multi?'Module '+slotName(active):'Module or display'}</span>
+        <select ref={picker} value={m} onChange={e=>{setPair([h,...replaceSlot(e.target.value)]);setQuery('');}}>
           <option value="">Choose your module</option>
+           {multi&&compatible&&m&&!available.has(m)&&<option value={m}>{moduleIndex.get(m)?.name} (conflict)</option>}
           {groups.map(([type,items])=>items.some(visible)&&<optgroup key={type} label={type}>
             {items.filter(visible).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
           </optgroup>)}
         </select>
       </label>
     </div>
-    {!query.trim()&&(plan?<Connections key={h+'/'+m} plan={plan} SourceLink={SourceLink}
+    <div className="wp-project-bar">
+      {multi&&<div className="wp-slots" aria-label="Project modules">
+        {ids.map((id,i)=><div key={i} className={active===i?'is-editing':''}>
+          <button type="button" aria-pressed={active===i} onClick={()=>{setEdit(i);setQuery('');picker.current?.focus();}}>
+            <b>{slotName(i)}</b>{moduleIndex.get(id)?.name||'Choose module'}
+          </button>
+          <button type="button" aria-label={'Remove module '+slotName(i)} onClick={()=>remove(i)}><X size={15}/></button>
+        </div>)}
+      </div>}
+      {ids.length<maxModules&&<button className="secondary-button wp-add" disabled={!h||!ids.every(Boolean)||!!project?.reason||(!multi&&!plan)} onClick={add}><Plus size={16}/>Add module</button>}
+      {multi?<><span>{ids.length} of {maxModules} · Select a letter to edit</span>
+        <button className="text-link" onClick={()=>{setPair([h,ids[0]]);setEdit(0);setQuery('');}}>Keep A only</button></>:
+        <button className="text-link" onClick={()=>{setPair(['pico-2-w','bme280','oled-091','adafruit-ds3231','tel0157']);setEdit(0);setQuery('');}}>Try a four-module project</button>}
+    </div>
+    {!query.trim()&&(multi?(project.reason?
+      <div className="wp-stop" role="status"><TriangleAlert size={20}/><div>{project.reason}
+        {compatible&&!available.size&&<div>No matching modules for this slot. Remove a module or change boards.</div>}
+      </div></div>:
+      <ProjectConnections key={selected} project={project} route={selected} Viewer={DiagramViewer} SourceLink={SourceLink}
+        catalog={catalog} openBoard={openBoard} openPart={openPart}/>):plan?<Connections key={h+'/'+m} plan={plan} SourceLink={SourceLink}
       board={catalog.boards.find(x=>x.id===plan.host.record)} part={catalog.makerParts.find(x=>x.id===plan.module.record)}
       openBoard={openBoard} openPart={openPart}/>:
       <div className="wp-stop" role="status"><div>{blockedReason(h,m)}
@@ -97,9 +138,8 @@ export default function WiringPlanner({pair,setPair,openBoard,openPart,catalog,S
   </div>;
 }
 
-function Connections({plan,board,part,openBoard,openPart,SourceLink}){
-  const {host,module,rows,bus,checks,sources}=plan;
-  const [done,setDone]=useState([]),[focus,setFocus]=useState(''),[zoom,setZoom]=useState(1);
+function DiagramViewer({filename,focus,setFocus,count,optional,bus,children}){
+  const [zoom,setZoom]=useState(1);
   const [error,setError]=useState('');
   const stage=useRef(null);
   const [compact,setCompact]=useState(false);
@@ -109,13 +149,7 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
     observer.observe(stage.current);
     return ()=>observer.disconnect();
   },[]);
-  useReferenceNavigation(stage,zoom,setZoom,{resetKey:host.id+module.id});
-  const required=rows.filter(r=>!r.optional);
-  const finished=required.filter(r=>done.includes(r.role)).length;
-  function toggle(role){
-    setDone(prev=>prev.includes(role)?prev.filter(r=>r!==role):[...prev,role]);
-    setFocus(role);
-  }
+  useReferenceNavigation(stage,zoom,setZoom,{resetKey:filename});
   function download(){
     try {
       const svg=stage.current.querySelector('svg').cloneNode(true);
@@ -123,15 +157,14 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
       svg.querySelectorAll('[data-wire]').forEach(g=>g.removeAttribute('opacity'));
       const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
       const a=document.createElement('a');
-      a.download='Black-Wire-'+host.id+'-'+module.id+'.svg';a.href=url;a.click();
+      a.download='Black-Wire-'+filename+'.svg';a.href=url;a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     } catch {setError('Save failed. Try the full-screen guide.');}
   }
-  return <>
-    <div className="wp-stop"><TriangleAlert aria-hidden="true" size={20}/><div><strong>Power off before wiring.</strong> {plan.ext?'SKU 14657 only. Use 5VOUT for VCC and 3.3 V for signals. Verify U2 and both pull-ups first.':'Use regulated 3.3 V only. Never connect 5 V to these lines.'} Check available current and both pin labels.</div></div>
+  return (
     <section className="wp-panel" aria-label="Connection diagram">
       <div className="wp-bar">
-        <div className="wp-meta" role="status"><strong>{bus}</strong><span>{required.length} wires{rows.length>required.length?' + '+(rows.length-required.length)+' optional':''}</span></div>
+        <div className="wp-meta" role="status"><strong>{bus}</strong><span>{count} wires{optional?' + '+optional+' optional':''}</span></div>
         <div className="wp-tools">
           <button className="icon-button" aria-label="Zoom out" disabled={zoom<=.5} onClick={()=>setZoom(Math.max(.5,zoom-.5))}><Minus size={17}/></button>
           <output>{Math.round(zoom*100)}%</output>
@@ -141,13 +174,31 @@ function Connections({plan,board,part,openBoard,openPart,SourceLink}){
         </div>
       </div>
       <div ref={stage} tabIndex={0} className="wp-stage" aria-label="Pin connections. Pinch or use plus and minus to zoom.">
-        {compact?<CompactDrawing plan={plan} focus={focus} zoom={zoom}/>:<Drawing plan={plan} focus={focus} zoom={zoom}/>}
+        {children({compact,zoom})}
       </div>
       <div className="wp-caption"><span>Pinch or Ctrl + scroll to zoom. Drag to pan. Dashed wires depend on your driver.</span>
         {focus&&<button className="text-link" onClick={()=>setFocus('')}>Show all wires</button>}
       </div>
       {error&&<p role="alert">{error}</p>}
     </section>
+  );
+}
+
+function Connections({plan,board,part,openBoard,openPart,SourceLink}){
+  const {host,module,rows,bus,checks,sources}=plan;
+  const [done,setDone]=useState([]),[focus,setFocus]=useState('');
+  const required=rows.filter(r=>!r.optional);
+  const finished=required.filter(r=>done.includes(r.role)).length;
+  function toggle(role){
+    setDone(prev=>prev.includes(role)?prev.filter(r=>r!==role):[...prev,role]);
+    setFocus(role);
+  }
+  return <>
+    <div className="wp-stop"><TriangleAlert aria-hidden="true" size={20}/><div><strong>Power off before wiring.</strong> {plan.ext?'SKU 14657 only. Use 5VOUT for VCC and 3.3 V for signals. Verify U2 and both pull-ups first.':'Use regulated 3.3 V only. Never connect 5 V to these lines.'} Check available current and both pin labels.</div></div>
+    <DiagramViewer filename={host.id+'-'+module.id} focus={focus} setFocus={setFocus}
+      count={required.length} optional={rows.length-required.length} bus={bus}>
+      {({compact,zoom})=>compact?<CompactDrawing plan={plan} focus={focus} zoom={zoom}/>:<Drawing plan={plan} focus={focus} zoom={zoom}/>}
+    </DiagramViewer>
     <div className="wp-pair">
       <section><h2>Find the board pins</h2><p>{host.note}</p>
         {board&&<button className="text-link" onClick={()=>openBoard(board)}>Board pinout <ArrowUpRight size={15}/></button>}

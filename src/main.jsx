@@ -5,8 +5,7 @@ import {matchBundledDiagrams} from './diagram-files.mjs';
 import {restoreAssetNotes} from './asset-notes.mjs';
 import MakersView from './MakersView.jsx';
 import WiringView from './WiringView.jsx';
-import WiringPlanner,{initialPair} from './WiringPlanner.jsx';
-import {hosts} from './wiring-planner.mjs';
+import useWiringProfile from './useWiringProfile.js';
 import {searchMakerParts} from './maker-search.mjs';
 import './makers.css';
 import DevicesView from './DevicesView.jsx';
@@ -29,6 +28,7 @@ import PinReference,{CoverageSummary} from './PinReference.jsx';
 import {orderedAssets} from './pin-coverage.mjs';
 import {resolveBoardId,remapWorkbench} from './catalog-aliases.mjs';
 import {webEdition,appAsset,libraryURL} from './runtime.mjs';
+const WiringPlanner=React.lazy(()=>import('./WiringPlanner.jsx'));
 const PdfViewer=React.lazy(()=>import('./PdfViewer.jsx'));
 const BreadboardView=React.lazy(()=>import('./BreadboardView.jsx'));
 
@@ -47,7 +47,7 @@ function App(){
  useEffect(()=>{if(!window.blackwire?.maintenance)return;refreshMaintenance().catch(()=>{});const timer=setInterval(()=>refreshMaintenance().catch(()=>{}),1500);return()=>clearInterval(timer);},[]);
  const [catalog,setCatalog]=useState(null),[loadError,setLoadError]=useState(''),[tab,setTab]=useState(()=>['devices','makers','wiring','planner','breadboard'].includes(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'library');
  const [query,setQuery]=useState(''),[brand,setBrand]=useState(''),[processor,setProcessor]=useState(''),[family,setFamily]=useState(''),[architecture,setArchitecture]=useState(''),[kind,setKind]=useState(''),[scope,setScope]=useState('all');
- const [pair,setPair]=useState(initialPair);
+ const [pair,setPair]=useState(null);
  function openPlanner(host='',module=''){
   setSelected(null);setPair([host,module]);setQuery('');navigate('planner');
  }
@@ -74,7 +74,7 @@ function App(){
  const makerMatches=useMemo(()=>tab==='library'&&deferredQuery.trim()?searchMakerParts(catalog?.makerParts||[],{query:deferredQuery}):[],[catalog,deferredQuery,tab]);
  function clearFilters(){setQuery('');setBrand('');setProcessor('');setFamily('');setArchitecture('');setKind('');setScope('all');}
  function quickFilter(value){clearFilters();setTab('library');if(['CYD','SBC','FPGA','Expansion'].includes(value))setFamily(value);else setProcessor(value);}
- function navigate(value){setTab(value);setSidebarOpen(false);if(webEdition){const url=new URL(location.href);if(['devices','makers','wiring','planner','breadboard'].includes(value))url.searchParams.set('tab',value);else url.searchParams.delete('tab');if(value!=='makers')url.searchParams.delete('part');if(value!=='wiring')url.searchParams.delete('guide');if(value==='breadboard'||value==='planner')url.searchParams.delete('board');if(value!=='planner'){url.searchParams.delete('host');url.searchParams.delete('module');}history.replaceState(null,'',url);}}
+ function navigate(value){setTab(value);setSidebarOpen(false);if(webEdition){const url=new URL(location.href);if(['devices','makers','wiring','planner','breadboard'].includes(value))url.searchParams.set('tab',value);else url.searchParams.delete('tab');if(value!=='makers')url.searchParams.delete('part');if(value!=='wiring')url.searchParams.delete('guide');if(value==='breadboard'||value==='planner')url.searchParams.delete('board');if(value!=='planner'){url.searchParams.delete('host');url.searchParams.delete('module');url.searchParams.delete('add');}history.replaceState(null,'',url);}}
  const activeFilters=[brand,processor,architecture,family&&familyLabel(family),kind&&shortType(kind),scope==='reviewed'?'Reviewed only':scope==='source'?'Source files only':''].filter(Boolean);
  if(loadError)return <div className="fatal"><BrandMark alt="Black Wire"/><h1>The reference library could not load.</h1><p>{loadError}</p><p>{webEdition?'Check your connection and reload the guide.':'Reopen Black Wire. If this continues, download the latest installer from the official releases page.'}</p><button onClick={()=>location.reload()}>Try again</button></div>;
  if(!catalog)return <div className="loading-screen"><BrandMark alt="Black Wire"/><div className="loading-line"/><p>Opening your workbench…</p></div>;
@@ -116,7 +116,7 @@ function App(){
       {matches.length>limit&&<div className="load-more"><button className="secondary-button" onClick={()=>setLimit(limit+30)}>Show 30 more<ChevronDown size={17}/></button><span>Showing {limit} of {number(matches.length)}</span></div>}
      </section>
     </>}
-    {tab==='planner'&&<WiringPlanner pair={pair} setPair={setPair} catalog={catalog} SourceLink={SourceLink} openBoard={setSelected} openPart={p=>{navigate('makers');setGlobalPart(p);}} onProtocols={()=>{setQuery('');navigate('wiring');}}/>}
+    {tab==='planner'&&<React.Suspense fallback={<p>Opening the wiring planner…</p>}><WiringPlanner pair={pair} setPair={setPair} catalog={catalog} SourceLink={SourceLink} openBoard={setSelected} openPart={p=>{navigate('makers');setGlobalPart(p);}} onProtocols={()=>{setQuery('');navigate('wiring');}}/></React.Suspense>}
     {tab==='wiring'&&<WiringView openPlanner={()=>navigate('planner')} catalog={catalog} query={deferredQuery} setQuery={setQuery} requestedGuide={globalGuide} onRequestedGuideHandled={()=>setGlobalGuide(null)} openPart={p=>{navigate('makers');setGlobalPart(p);}} SourceLink={SourceLink}/>}
     {tab==='makers'&&<MakersView openPlanner={openPlanner} onAddToBreadboard={record=>addToBreadboard(record,'maker')} requestedPart={globalPart} onRequestedPartHandled={()=>setGlobalPart(null)} catalog={catalog} query={deferredQuery} setQuery={setQuery} openBoard={setSelected} SourceLink={SourceLink}/>}
     {tab==='devices'&&<DevicesView catalog={catalog} query={deferredQuery} favorites={favorites} toggleFavorite={toggleFavorite} open={setSelected} BoardCard={BoardCard} SourceLink={SourceLink}/>}
@@ -147,7 +147,7 @@ function BoardDialog({openPlanner,board:input,profiles,favorite,toggleFavorite,c
  async function save(){try{if(window.blackwire){await window.blackwire.saveAsset(a.file,b.name+' - '+a.label);}else{const link=document.createElement('a');link.href=libraryURL(a.file);link.download=b.name+' - '+a.label+'.'+a.extension;link.click();}}catch(e){notify(e.message);}}
  useReferenceNavigation(stage,zoom,setZoom,{enabled:raster,resetKey:assetId});
  const hasDiagrams=onlineDiagrams(b).length>0;
- const wiringHost=hosts.find(x=>x.record===b.id);
+ const wiringHost=useWiringProfile('hosts',b.id);
  const header=<div className="dialog-header"><div><span className="eyebrow">{b.brand} / {b.processor||familyLabel(b.family)}</span><h2>{b.name}</h2></div><div><>{wiringHost&&<button className="secondary-button" onClick={()=>openPlanner(wiringHost.id)}><Cable size={16}/>Plan wiring</button>}</><button className="secondary-button" onClick={()=>onAddToBreadboard(b)}><CircuitBoard size={16}/>Add to breadboard</button><button className={'secondary-button '+(favorite?'is-saved':'')} onClick={()=>toggleFavorite(b.id)}><Bookmark size={16} fill={favorite?'currentColor':'none'}/>{favorite?'Saved':'Save board'}</button>{webEdition&&<a className="secondary-button board-permalink" href={appAsset('index.html')+'?board='+encodeURIComponent(b.id)} target="_blank" rel="noreferrer">Board link<ExternalLink size={14}/></a>}<button className="icon-button close-dialog" aria-label="Close board" onClick={close}><X size={23}/></button></div></div>;
  if(!a)return <dialog className="maker-dialog" ref={ref} aria-label={b.name+' references'}>
   {header}

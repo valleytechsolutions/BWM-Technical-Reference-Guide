@@ -1,7 +1,8 @@
 const {EventEmitter}=require('node:events');
 class Updates extends EventEmitter{
- constructor({updater,version,supported,beforeInstall}){
-  super();this.updater=updater;this.beforeInstall=beforeInstall;this.busy=false;
+ constructor({updater,version,supported,beforeInstall,checkSpace=async()=>''}){
+  super();this.checkSpace=checkSpace;
+  this.updater=updater;this.beforeInstall=beforeInstall;this.busy=false;
   this.state={version,phase:supported?'idle':'unsupported',availableVersion:null,percent:0,error:''};
   if(!supported)return;
   updater.autoDownload=false;updater.autoInstallOnAppQuit=false;updater.allowDowngrade=false;updater.allowPrerelease=false;
@@ -21,6 +22,10 @@ class Updates extends EventEmitter{
   if(!['check','download','install'].includes(action))throw Error('Unknown update action');
   this.busy=true;
   try{
+   if(action!=='check'){
+    const warning=await this.checkSpace(action);
+    if(warning){this.set({error:warning});return this.state;}
+   }
    if(action==='check')await this.updater.checkForUpdates();
    if(action==='download'){this.set({phase:'downloading',percent:0,error:''});await this.updater.downloadUpdate();}
    if(action==='install'){this.set({phase:'installing',error:''});await this.beforeInstall();this.updater.quitAndInstall(true,true);}

@@ -13,7 +13,7 @@ const kinds={'product-reference':'Product reference','manufacturer-family':'Manu
 const unique=(parts,key)=>[...new Set(parts.flatMap(p=>Array.isArray(p[key])?p[key]:[p[key]]).filter(v=>v!==undefined&&v!==null&&v!==''))].sort((a,b)=>typeof a==='number'?a-b:String(a).localeCompare(String(b)));
 function facts(p){return [p.technology,...p.controllers,...p.interfaces,p.diagonalInches!=null?p.diagonalInches+' in':'',p.resolution].filter(Boolean);}
 
-import {modules} from './wiring-planner.mjs';
+import useWiringProfile from './useWiringProfile.js';
 export default function MakersView({openPlanner,requestedPart,onRequestedPartHandled,catalog,query,setQuery,openBoard,SourceLink,onAddToBreadboard}){
  const parts=catalog.makerParts||[];
  const visuals=useMemo(()=>new Map(parts.map(p=>[p.id,makerAssets(p,catalog)])),[parts,catalog]);
@@ -43,7 +43,7 @@ export default function MakersView({openPlanner,requestedPart,onRequestedPartHan
 }
 
 function MakerDialog({part:p,catalog,close,openBoard,SourceLink,onAddToBreadboard,openPlanner}){
- const wiringModule=modules.find(x=>x.record===p.id);
+ const wiringModule=useWiringProfile('modules',p.id);
  const ref=useRef(null);
  useEffect(()=>{const dialog=ref.current;dialog.showModal();return()=>dialog.close();},[]);
  const linked=catalog.boards.filter(b=>p.boardIds.includes(b.id)&&hasBoardReference(b));
