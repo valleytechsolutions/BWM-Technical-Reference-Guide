@@ -1,21 +1,33 @@
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/black-wire-red.png"><img src="docs/brand/black-wire.png" width="110" alt="Black Wire logo"></picture> &nbsp;&nbsp;
-  <img src="docs/brand/valleytech.png" width="80" alt="Valleytech Solutions logo">
-</p>
-<h1 align="center">The Black Wire Maker's<br>Technical Reference Guide</h1>
-<p align="center"><strong>Board pinouts, manufacturer source files and power data.</strong><br>Every reference keeps its source, revision and review status. A Valleytech Solutions project, made for the workbench.</p>
-<p align="center">Makers · Educators · Students · Hobbyists · Engineers</p>
+<a href="https://valleytech-black-wire-guide.pages.dev/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tour/black-wire.png"><img src="docs/tour/black-wire.gif" alt="The Black Wire Maker’s Technical Reference Guide, First Edition 2026, by Valleytech Solutions" width="100%"></picture></a>
 
-<p align="center"><a href="#install-the-desktop-app">Install the desktop app</a> · <a href="https://github.com/valleytechsolutions/black-wire-pinouts">Browse the pinout collection</a> · <a href="docs/BUILDING.md">Build the app</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
-<p align="center"><img alt="Edition" src="https://img.shields.io/badge/edition-First_Edition_2026-d9b872?style=flat-square&labelColor=0a0808"> <img alt="Offline" src="https://img.shields.io/badge/reference_library-offline-d9b872?style=flat-square&labelColor=0a0808"> <img alt="Platforms" src="https://img.shields.io/badge/packages-Windows_%7C_Linux_DEB-d9b872?style=flat-square&labelColor=0a0808"></p>
+<p align="center"><strong><a href="https://valleytech-black-wire-guide.pages.dev/">Open web guide</a>　·　<a href="https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest">Download desktop app</a>　·　<a href="https://github.com/valleytechsolutions/black-wire-pinouts">Browse pinouts</a>　·　<a href="https://valleytech-black-wire-guide.pages.dev/wiki/">Read the wiki</a></strong></p>
 
-![Inland ESP32 original pinout in the Black Wire guide](docs/screenshots/inland-reference.png)
+Use **The Black Wire Maker’s Technical Reference Guide** to find your board, read its pinout and trace a connection before you reach for a jumper. Open it in a browser or [install the desktop app](#install-the-desktop-app) and download the library for offline use.
 
-## Open the reference workbench
+## Find a pin on the CardputerZero
 
-**[Use the web app](https://valleytech-black-wire-guide.pages.dev/) · [Read the wiki](https://valleytech-black-wire-guide.pages.dev/wiki/) · [Download the latest desktop release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest)**
+Search for **CardputerZero**, open the M5Stack record and zoom in on the 14-pin EXT socket. Match the viewing angle and PCB revision before counting pins. [Open this reference](https://valleytech-black-wire-guide.pages.dev/?board=m5stack-gpio-device-cardputerzero)
 
-Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-paper displays, sensors and maker modules**. Search the exact model, inspect the original source, check its revision and keep useful boards saved locally. Hardware coverage and missing documentation are explicit.
+<a href="https://valleytech-black-wire-guide.pages.dev/?board=m5stack-gpio-device-cardputerzero"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tour/search.png"><img src="docs/tour/search.gif" alt="Searching for CardputerZero, opening its GPIO reference, and enlarging the EXT connector to 150%." width="100%"></picture></a>
+
+## Try a build
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://valleytech-black-wire-guide.pages.dev/?tab=planner&amp;host=pico-2-w&amp;module=bme280&amp;add=oled-091,adafruit-ds3231"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tour/planner.png"><img src="docs/tour/planner.gif" alt="Four shared lines connect a Pico 2 W to a sensor, an OLED and a clock. Each line lights up in turn." width="100%"></picture></a>
+<p><strong><a href="https://valleytech-black-wire-guide.pages.dev/?tab=planner&amp;host=pico-2-w&amp;module=bme280&amp;add=oled-091,adafruit-ds3231">Trace a shared I²C bus</a></strong><br>Select <strong>GP4 · SDA</strong> under Shared connections. Follow the data line to all three modules, then trace the clock on GP5.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://valleytech-black-wire-guide.pages.dev/?tab=breadboard"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/tour/circuit.png"><img src="docs/tour/circuit.gif" alt="The breadboard simulator lights an LED and shows a voltage reading at D14." width="100%"></picture></a>
+<p><strong><a href="https://valleytech-black-wire-guide.pages.dev/?tab=breadboard">Probe a simulated circuit</a></strong><br>Choose <strong>Load inserted LED</strong>, run the DC test and use <strong>Probe</strong> on D14 to see the simulated voltage.</p>
+</td>
+</tr>
+</table>
+
+[Open a four-module Pico project](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=pico-2-w&module=bme280&add=oled-091,adafruit-ds3231,tel0157) · [Explore a six-module ESP32 project](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp32&module=cc1101-sma&add=ips-154,bme280,oled-091,adafruit-ds3231,tel0157) · [View still images](docs/tour/README.md)
+
+These are planning tools. Check your exact hardware, available current and manufacturer documentation before powering a circuit. The wiring examples have not been bench tested.
 
 ## Install the desktop app
 
@@ -24,6 +36,46 @@ Find **ESP32, Arduino, Raspberry Pi, RP2040/RP2350, board pinouts, OLED/LCD/e-pa
 **Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.20.0/Black-Wire-0.20.0-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
+
+After installation, open **Updates & offline library** to download references or check for software updates. Windows x64 and Linux x64 packages are available. macOS has source build targets only. See the [download and verification guide](docs/DOWNLOADS.md).
+
+## Parrot OS one-line install
+
+On a 64-bit Intel or AMD laptop running Parrot OS, open a terminal as your normal desktop user and run this command.
+
+```sh
+bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot.sh) && bash -c "$setup"'
+```
+
+## Explore the guide
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://valleytech-black-wire-guide.pages.dev/?tab=devices"><img src="docs/tour/devices.png" alt="Devices and IoT results for Cardputer, Flipper Zero and LILYGO devices." width="100%"></a>
+<p><strong><a href="https://valleytech-black-wire-guide.pages.dev/?tab=devices">Devices &amp; IoT</a></strong><br>Browse handhelds and radios by manufacturer. Look for the coverage label on each card.</p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/wiki/power-desk.md"><img src="docs/tour/power.png" alt="Power Desk voltage chart with separate inputs, supply capacity and published results." width="100%"></a>
+<p><strong><a href="docs/wiki/power-desk.md">Power Desk</a></strong><br>Compare input requirements with published measurements. Each reading keeps its source and test conditions.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://valleytech-black-wire-guide.pages.dev/?tab=planner&amp;host=esp-mosaico-v1-2&amp;h2=mosaico-camera-v1-4&amp;h1=mosaico-interaction&amp;header=h1"><img src="docs/tour/mosaico.png" alt="Rear header positions on ESP-Mosaico V1.2 with an Interaction module on H1 and a camera on H2." width="100%"></a>
+<p><strong><a href="https://valleytech-black-wire-guide.pages.dev/?tab=planner&amp;host=esp-mosaico-v1-2&amp;h2=mosaico-camera-v1-4&amp;h1=mosaico-interaction&amp;header=h1">ESP-Mosaico headers</a></strong><br>Compare both sockets from the rear. Select a contact to locate it on the header.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://valleytech-black-wire-guide.pages.dev/?tab=wiring&amp;guide=ethernet-t568"><img src="docs/tour/ethernet.png" alt="RJ45 T568A and T568B color assignments side by side." width="100%"></a>
+<p><strong><a href="https://valleytech-black-wire-guide.pages.dev/?tab=wiring&amp;guide=ethernet-t568">Wiring &amp; protocols</a></strong><br>Compare T568A and T568B by contact number. The wiring desk also covers UART, SPI, CAN, JTAG and RFID.</p>
+</td>
+</tr>
+</table>
+
+**First Edition / 2026** · 5,516 references · 2,407 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
+
+<details>
+<summary><strong>Wiring planner and expansion options</strong></summary>
 
 ## Wiring planner / 0.20.0
 
@@ -34,6 +86,71 @@ Try a [Pico 2 W field station](https://valleytech-black-wire-guide.pages.dev/?ta
 **ESP-Mosaico** · Choose [CoreBoard V1.0](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp-mosaico-v1-0&h2=mosaico-camera-v1-2) or [CoreBoard V1.2](https://valleytech-black-wire-guide.pages.dev/?tab=planner&host=esp-mosaico-v1-2&h2=mosaico-camera-v1-4&h1=mosaico-interaction&header=h1). Assign each expansion separately. Cameras require H2. The Interaction module fits either socket. Six additional driver references show documented signals and leave unverified contacts unknown.
 
 Search 226 conventional hosts and 115 modules alongside the two Mosaico revisions. **Compatible modules only** accounts for the rest of the project. Signals use 3.3 V. For the two Cardputer models, the only supported connection uses 5VOUT for the regulated Waveshare 14657 OLED supply. Check the linked manufacturer sources and your connector orientation before applying power. The plans have not been bench tested. [Read the wiring planner notes](docs/RELEASE-0.20.0.md).
+
+</details>
+
+<details>
+<summary><strong>Breadboard controls, device editing and simulation limits</strong></summary>
+
+## Breadboard & device maker
+
+Open **Breadboard maker** in the sidebar, or choose **Add to breadboard** from a board or module reference. Place supplies, resistors, LEDs, diodes, capacitors, switches, push buttons, potentiometers, transistors and buzzers; click two terminals to wire them together. Each breadboard connects A–E and F–J separately in each column. Choose a mini (17-column, no rails), half (30-column) or full-size (63-column) board, split its power rails at the middle, and add up to four boards to one circuit. Drag component headers to arrange your circuit; placement alone does not connect a terminal.
+
+**Insert parts directly:** select a part, choose **Insert into breadboard**, then choose its holes. Two-lead parts take any two holes; potentiometers, transistors, push buttons and packaged devices follow their footprint from pin 1, with a preview and **R** to rotate. The leads join the board’s electrical strips without extra jumpers. Drag inserted parts or use arrow keys to move by holes; **Move leads** chooses a different orientation, and **Lift from breadboard** returns the part to the workspace. Copper outlines identify occupied holes. **Load inserted LED** gives you a complete three-part circuit with four jumper wires; **Load transistor switch** lights an LED only while you hold a push button.
+
+**Make your own devices:** the **Device maker** tab edits a custom or catalog device: paste terminal labels in pin order, assign roles (power, ground, GPIO, bus…), choose a breadboard package, and optionally enter its voltage range and current draw. The DC test then draws that current and flags supply voltage outside your range or overdriven inputs; the build guide flags reversed power and VCC–GND shorts. Save it to **My devices** to reuse it in any circuit, or export the library as JSON. Roles and limits are the values you enter, not inferred datasheets.
+
+**Load LED example → Run DC test** starts a working circuit. Change resistor or supply values, toggle the switch, and use **Probe** to inspect node voltages. The test estimates steady DC currents and flags supply shorts, excessive LED current, reverse LED polarity and resistor dissipation above the example rating.
+
+Catalog boards, sensors and displays are available as **wiring references**, showing their original reference artwork where available. Edit terminal labels and place contacts on that artwork; unplaced terminals retain a logical layout. Rotation and duplication preserve terminal identities, and attached wires follow components. They do not yet simulate firmware, GPIO, sensors or communication protocols. The DC model uses ideal connections and supplies plus simplified LEDs, diodes and transistors; capacitors are treated as fully charged. It does not certify a physical build.
+
+Use **Projects** to keep up to 50 separate local circuits, reopen builds, save copies, and delete individual projects. New circuits, examples and imports preserve your existing builds. Version 1 and 2 circuit files upgrade automatically to version 3, which preserves inserted lead connections. The original legacy single-circuit save remains untouched. The breadboard's **Export / Import** controls use JSON files separately from the About-page bookmark/measurement backup. Editing supports undo/redo within the current project session. [Workbench instructions](docs/WORKBENCH.md#breadboard-maker).
+
+**Shape the wiring:** double-click a wire to add a bend, drag bend handles, label a wire, or reconnect either endpoint. Select a connection to highlight its breadboard net. Pan, zoom, expanded workspace, connection lists and a parts list help with larger builds.
+
+**Measure and build:** use **Multimeter** for two-lead DC voltage measurements and direct-path continuity checks. The **Build guide** groups your parts, flags shared holes and bypassed components, and saves a per-wire assembly checklist and notes. Download a self-contained HTML build sheet with a vector layout and exact terminal-to-terminal instructions; open it to print or save as PDF. Catalog devices remain wiring references, not simulated firmware.
+
+**Try a complete adjustable build:** load the **dimmer example**, run the DC test, select the potentiometer and move **Wiper position**. Its two resistive track segments and the LED load are solved together, so the displayed current and LED brightness respond to the actual connections. This generic analog model does not run microcontroller firmware.
+
+</details>
+
+<details>
+<summary><strong>Desktop packages and offline updates</strong></summary>
+
+## Download and open
+
+Use the [desktop installation instructions](#install-the-desktop-app) or [download the latest GitHub release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest). For original images and PDFs without the application, use the [collection downloads](https://github.com/valleytechsolutions/black-wire-pinouts/releases/latest).
+
+| Platform | Package |
+|---|---|
+| Windows x64 | Single setup EXE. Unsigned; operating-system reputation warnings remain possible. |
+| Linux x64 | DEB for Ubuntu/Debian desktops. See release reports for tested environments. |
+| macOS Intel / Apple Silicon | Source/build targets remain available; no new verified Mac binary is included. |
+
+Install once, then use **Updates & offline library** for software updates and the complete offline collection. There are no separate library ZIP parts to place beside Windows setup. Bookmarks, measurements and downloaded references persist across updates. [Instructions, checksums and requirements](docs/DOWNLOADS.md).
+
+</details>
+
+## Two repositories, one field guide
+
+- **[Black Wire pinouts](https://github.com/valleytechsolutions/black-wire-pinouts)** holds the original files, [board index](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/BROWSE.md), [pin sheets](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/PIN-SHEETS.md) and per-file attribution.
+- **[This repository](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide)** holds the app, power profiles, workbench tools, documentation and packaging. The build imports a pinned snapshot of the collection.
+
+[Valleytech store guide](https://valleytechsolutions.tech/pages/bwm-technical-reference-guide) · [Website integration](docs/WEBSITE.md) · [Build the app](docs/BUILDING.md) · [Workbench](docs/WORKBENCH.md) · [Contribute](CONTRIBUTING.md) · [Maintenance](docs/MAINTENANCE.md)
+
+<details>
+<summary><strong>More screenshots from the collection</strong></summary>
+
+[Inland ESP32](docs/screenshots/inland-reference.png) · [Teensy 4.1](docs/screenshots/pinout-viewer.png) · [LattePanda IOTA](docs/screenshots/lattepanda-reference.png) · [NanoPi NEO](docs/screenshots/nanopi-reference.png) · [Light mode](docs/screenshots/light-mode.png) · [Desktop updates](docs/screenshots/desktop-updates.png)
+
+</details>
+
+## Release history
+
+See [release 0.20.0](docs/RELEASE-0.20.0.md) for the ESP-Mosaico expansion planner or [browse all releases](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases) for downloads and change notes.
+
+<details>
+<summary><strong>Earlier board additions and application updates</strong></summary>
 
 ## Cardputer Zero and GPIO headers / 0.16.25
 
@@ -175,7 +292,7 @@ Collection **2026.11.2** adds 40 board, device and module listings, identifies t
 
 ## Vendor references / collection 2026.10.2
 
-**10 new records · 124 enriched records · 232 added references · 159 sourced external pin-purpose rows.** Seeed, M5Stack, Waveshare, Arduino, Adafruit, DFRobot and Renesas are included, with discovery through DigiKey and Mouser. Fourteen added images are physical pinout references; schematics, function sheets and component labels keep their separate roles. [Coverage and remaining gaps](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/docs/EXPANSION-2026.10.2.md) · [Read in the guide](docs/wiki/vendor-reference-update.md). First Edition / 2026 is unchanged. App 0.15.1 fixed overlapping reference-header actions on narrow screens; that fix is retained in 0.16.0.
+**10 new records · 124 enriched records · 232 added references · 159 sourced external pin-purpose rows.** Seeed, M5Stack, Waveshare, Arduino, Adafruit, DFRobot and Renesas are included, with discovery through DigiKey and Mouser. Fourteen added images are physical pinout references; schematics, function sheets and component labels keep their separate roles. [Coverage and remaining gaps](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/EXPANSION-2026.10.2.md) · [Read in the guide](docs/wiki/vendor-reference-update.md). First Edition / 2026 is unchanged. App 0.15.1 fixed overlapping reference-header actions on narrow screens; that fix is retained in 0.16.0.
 
 ## High Boy schematic / collection 2026.10.1
 
@@ -214,7 +331,7 @@ Fifteen original connection guides cover RJ45 and telephone connectors, serial b
 
 ## Previous update / 0.11.0
 
-- **HaleHound and Elechouse references:** 32 new listings, 106 reference attachments and 36 source-linked pin-purpose rows. Exact variants, original PDFs and unresolved source conflicts remain visible. [Coverage details](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/docs/EXPANSION-2026.09.11.md).
+- **HaleHound and Elechouse references:** 32 new listings, 106 reference attachments and 36 source-linked pin-purpose rows. Exact variants, original PDFs and unresolved source conflicts remain visible. [Coverage details](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/EXPANSION-2026.09.11.md).
 
 - **A Black Wire brand theme:** red and black with a light royal-gold undertone across the app, the reference wiki, the 404 page and the share card. Red marks where you are, primary actions and pinout availability; gold carries labels, links and focus. Reference images and PDFs keep their original colors.
 - **Reference-first pages:** each section opens with a plain title, a factual description and the collection figures instead of slogans and artwork. A wire underline, a faint Black Wire mark and a **BWM Reference** label identify every page.
@@ -225,7 +342,7 @@ Fifteen original connection guides cover RJ45 and telephone connectors, serial b
 - 67 Inland records with exact SKU/revision distinctions, original images and visible gaps.
 - All 50 DFRobot MCU-category SKUs reviewed; additional TI, Microchip and Silicon Labs GPIO references.
 - Independent offline-library ZIP parts, all checked before an existing Windows installation is changed.
-- [Release notes and limitations](docs/RELEASE-0.10.0.md) · [Inland coverage](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/catalog/inland-coverage.json).
+- [Release notes and limitations](docs/RELEASE-0.10.0.md) · [Inland coverage](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/inland-coverage.json).
 
 ## Previous update / 0.9.0
 
@@ -269,121 +386,18 @@ Fifteen original connection guides cover RJ45 and telephone connectors, serial b
 - **Better discovery:** useful titles and descriptions, canonical links, social previews and a sitemap. GitHub wiki pages and issue templates make corrections and contributions easier.
 - **Useful edge-case fixes:** saved theme synchronization across tabs, a clear fallback when storage is blocked, and direct links to undocumented board records.
 
-The current collection is **2026.09.13**: 2,703 board/device listings and 575 maker listings, including families and shared records. A physical source is not an independently approved all-pin reference. [Coverage audit](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/PINOUT_COVERAGE.md).
+The current collection is **2026.09.13**: 2,703 board/device listings and 575 maker listings, including families and shared records. A physical source is not an independently approved all-pin reference. [Coverage audit](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md).
 
-## Your board. Its pins. One place.
-
-Black Wire is an offline desktop workbench for the moment you need to know **what that pin does**. Find the exact board, open its original pinout, check its revision and source, and keep the references you use most within reach.
-
-Built for a student's first breadboard, an educator's lab, a hobbyist's parts drawer and an engineer's prototype bench.
-
-| At your bench | What the app does |
-|---|---|
-| Find the right board | Search names, aliases and filenames; filter manufacturer, MCU variant, family and review status. Dashes, spaces and underscores work interchangeably. |
-| Find a maker device | Dedicated Devices & IoT tab with 320 device records, category filters, exact model references and visible documentation gaps. |
-| Read the details | Zoom, pan and rotate diagrams; browse local PDFs; save the original-resolution file. |
-| Check the source | Keep source links, revision notes, coverage labels and hashes with each reference. |
-| Plan power | Read sourced voltage/current profiles and published observations; compare adapter ratings, estimate battery runtime and total power across voltage rails. |
-| Prototype a circuit | Place and insert parts on one or more breadboards, define reusable devices, and run a basic DC test with voltage probes, LED feedback and device limit checks. |
-| Keep your work | Save boards and your own measurements locally; import/export JSON backups. |
-| Stay offline | The desktop reference library is bundled locally. External source, wiki and YouTube links open only when selected. No account or cloud sync. |
-
-### A growing library
-
-**3,504 reference entries · 1,549 board pinout source image entries · 74 brands/source groups.** There are 1,962 populated catalog records, including shared references and unreviewed source products. This is a collection snapshot, not a claim to cover every board ever made.
-
-ESP32 variants including C5/C6/S3, RP2040/RP2350, CYD displays, Arduino, Teensy, Raspberry Pi, other SBCs, radio boards and GPIO devices are indexed separately where their identities are known. Chip-package references are labeled separately from board pinouts.
-
-## Breadboard & device maker
-
-Open **Breadboard maker** in the sidebar, or choose **Add to breadboard** from a board or module reference. Place supplies, resistors, LEDs, diodes, capacitors, switches, push buttons, potentiometers, transistors and buzzers; click two terminals to wire them together. Each breadboard connects A–E and F–J separately in each column. Choose a mini (17-column, no rails), half (30-column) or full-size (63-column) board, split its power rails at the middle, and add up to four boards to one circuit. Drag component headers to arrange your circuit; placement alone does not connect a terminal.
-
-**Insert parts directly:** select a part, choose **Insert into breadboard**, then choose its holes. Two-lead parts take any two holes; potentiometers, transistors, push buttons and packaged devices follow their footprint from pin 1, with a preview and **R** to rotate. The leads join the board’s electrical strips without extra jumpers. Drag inserted parts or use arrow keys to move by holes; **Move leads** chooses a different orientation, and **Lift from breadboard** returns the part to the workspace. Copper outlines identify occupied holes. **Load inserted LED** gives you a complete three-part circuit with four jumper wires; **Load transistor switch** lights an LED only while you hold a push button.
-
-**Make your own devices:** the **Device maker** tab edits a custom or catalog device: paste terminal labels in pin order, assign roles (power, ground, GPIO, bus…), choose a breadboard package, and optionally enter its voltage range and current draw. The DC test then draws that current and flags supply voltage outside your range or overdriven inputs; the build guide flags reversed power and VCC–GND shorts. Save it to **My devices** to reuse it in any circuit, or export the library as JSON. Roles and limits are the values you enter, not inferred datasheets.
-
-**Load LED example → Run DC test** starts a working circuit. Change resistor or supply values, toggle the switch, and use **Probe** to inspect node voltages. The test estimates steady DC currents and flags supply shorts, excessive LED current, reverse LED polarity and resistor dissipation above the example rating.
-
-Catalog boards, sensors and displays are available as **wiring references**, showing their original reference artwork where available. Edit terminal labels and place contacts on that artwork; unplaced terminals retain a logical layout. Rotation and duplication preserve terminal identities, and attached wires follow components. They do not yet simulate firmware, GPIO, sensors or communication protocols. The DC model uses ideal connections and supplies plus simplified LEDs, diodes and transistors; capacitors are treated as fully charged. It does not certify a physical build.
-
-Use **Projects** to keep up to 50 separate local circuits, reopen builds, save copies, and delete individual projects. New circuits, examples and imports preserve your existing builds. Version 1 and 2 circuit files upgrade automatically to version 3, which preserves inserted lead connections. The original legacy single-circuit save remains untouched. The breadboard's **Export / Import** controls use JSON files separately from the About-page bookmark/measurement backup. Editing supports undo/redo within the current project session. [Workbench instructions](docs/WORKBENCH.md#breadboard-maker).
-
-**Shape the wiring:** double-click a wire to add a bend, drag bend handles, label a wire, or reconnect either endpoint. Select a connection to highlight its breadboard net. Pan, zoom, expanded workspace, connection lists and a parts list help with larger builds.
-
-**Measure and build:** use **Multimeter** for two-lead DC voltage measurements and direct-path continuity checks. The **Build guide** groups your parts, flags shared holes and bypassed components, and saves a per-wire assembly checklist and notes. Download a self-contained HTML build sheet with a vector layout and exact terminal-to-terminal instructions; open it to print or save as PDF. Catalog devices remain wiring references, not simulated firmware.
-
-**Try a complete adjustable build:** load the **dimmer example**, run the DC test, select the potentiometer and move **Wiper position**. Its two resistive track segments and the LED load are solved together, so the displayed current and LED brightness respond to the actual connections. This generic analog model does not run microcontroller firmware.
-
-## Devices & IoT
-
-![Device categories, search and original pinout images](docs/screenshots/devices-iot.png)
-
-Browse handhelds, radios, wearables, displays, cameras and controllers. Search T-Embed, T-Beam, Cardputer or Flipper Zero using the same dash-tolerant search. In-development documentation is labeled; missing pinout images stay in a documentation-watch list.
-
-The guide is **First Edition / 2026**, with digital collection snapshot **2026.09.10**. App updates and collection snapshots do not advance the annual book edition. See [publication workflow](docs/MAINTENANCE.md).
-
-## Look closer
-
-![Pinout viewer with original source and revision details](docs/screenshots/pinout-viewer.png)
-
-Original images stay intact. Partial maps and unknown revisions remain visible so users can compare the reference with the board on their bench.
-
-![Power desk with sourced voltage and current observations](docs/screenshots/power-desk.png)
-
-The power desk includes **13 sourced profiles and 22 published operating observations**. Manufacturer requirements, nominal values, published measurements and personal bench readings are distinct. Unknown values stay unknown. Published observations were not measured by Black Wire; a typical current reading is not a guaranteed maximum or a supply recommendation.
-
-## Download and open
-
-Use the [desktop installation instructions](#install-the-desktop-app) or [download the latest GitHub release](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest). For original images and PDFs without the application, use the [collection downloads](https://github.com/valleytechsolutions/black-wire-pinouts/releases/latest).
-
-| Platform | Package |
-|---|---|
-| Windows x64 | Single setup EXE. Unsigned; operating-system reputation warnings remain possible. |
-| Linux x64 | DEB for Ubuntu/Debian desktops. See release reports for tested environments. |
-| macOS Intel / Apple Silicon | Source/build targets remain available; no new verified Mac binary is included. |
-
-Install once, then use **Updates & offline library** for software updates and the complete offline collection. There are no separate library ZIP parts to place beside Windows setup. Bookmarks, measurements and downloaded references persist across updates. [Instructions, checksums and requirements](docs/DOWNLOADS.md).
-
-## Browser edition for the Valleytech store
-
-**[Open BWM-Technical Reference Guide on the Valleytech store](https://valleytechsolutions.tech/pages/bwm-technical-reference-guide)** — or [open the guide full screen](https://valleytech-black-wire-guide.pages.dev/).
-
-The complete current catalog is available in your browser. Search, view pinouts/PDFs and use power tools without installing an app. References load on demand; browser bookmarks and measurements stay local. The live Shopify embed has been checked on desktop and phone widths. The desktop edition remains available for offline use.
-
-See [Website integration](docs/WEBSITE.md) for the prepared page, build commands and hosting requirements.
-
-![Browser edition of the guide](docs/screenshots/browser-guide.png)
-
-## Two repositories, one field guide
-
-- **[black-wire-pinouts](https://git.churchofmalware.org/Valleytech/black-wire-pinouts):** images, PDFs, catalog, board pages and per-reference attribution.
-- **This repository:** desktop application, power data, UI screenshots, tests and packaging. Large library files are imported during a build; personal bookmarks and measurements are never part of the repository.
-
-Power Desk 0.7.0 adds explicit current units, confirmation resets after rating changes, visible input notes, linked observation sources and battery derating. Read the [Power Desk guide](docs/wiki/power-desk.md) and [source review](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/docs/POWER-REVIEW-2026.09.7.md).
-
-See [Build and development](docs/BUILDING.md), [Workbench guide](docs/WORKBENCH.md), [Attribution](ATTRIBUTION.md) and [Contribution guide](CONTRIBUTING.md).
+</details>
 
 ## Attribution and project status
 
-Original board artwork belongs to its credited authors/manufacturers. This application does not claim ownership or grant new permissions over those references. See the collection's [per-asset ledger](https://git.churchofmalware.org/Valleytech/black-wire-pinouts/src/branch/main/catalog/attributions.csv) before reuse. **Original app code: [MIT](LICENSE)** — reuse and modify, including commercially, while retaining the copyright and permission notice. **Original guide material: CC BY 4.0** — reuse with attribution, a license link and a note of changes. See [license scope](LICENSING.md), [creator credit](NOTICE.md) and [privacy](PRIVACY.md). These licenses do not relicense manufacturer diagrams.
+Original board artwork belongs to its credited authors/manufacturers. This application does not claim ownership or grant new permissions over those references. See the collection's [per-asset ledger](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/attributions.csv) before reuse. **Original app code: [MIT](LICENSE)** — reuse and modify, including commercially, while retaining the copyright and permission notice. **Original guide material: CC BY 4.0** — reuse with attribution, a license link and a note of changes. See [license scope](LICENSING.md), [creator credit](NOTICE.md) and [privacy](PRIVACY.md). These licenses do not relicense manufacturer diagrams.
 
 First Edition is a growing digital collection for a lasting maker reference. The public wiki is available; annual print editions are a future project, with separate completeness, rights and print-quality reviews.
 
----
-Created and curated by **—your pal kal** · [@valleytechsolutions on YouTube](https://www.youtube.com/@valleytechsolutions)
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/black-wire-red.png"><img src="docs/brand/black-wire.png" alt="Black Wire" width="54"></picture>　<img src="docs/brand/valleytech.png" alt="Valleytech Solutions" width="43"></p>
 
-Black Wire and Valleytech logos belong to their creator. Manufacturer names and trademarks identify the referenced hardware; they do not imply endorsement.
+<p align="center">Created and curated by <strong>—your pal kal</strong> · <a href="https://www.youtube.com/@valleytechsolutions">@valleytechsolutions</a> · <a href="https://www.patreon.com/valleytechsolutions">Support the project</a></p>
 
-## Wiring & protocols
-
-[Plan a connection](https://valleytech-black-wire-guide.pages.dev/?tab=planner) · [Open the wiring desk](https://valleytech-black-wire-guide.pages.dev/?tab=wiring) · [Read the wiring wiki](https://valleytech-black-wire-guide.pages.dev/wiki/wiring/)
-
-Version 0.12.0 adds 15 original connection diagrams and guides for RJ45/8P8C Ethernet, telephone terminals, UART, RS-232, RS-485, CAN, I2C, SPI, SWD, JTAG and RFID/NFC. Search by protocol or module, zoom and save diagrams, and open exact module references. Scope, signal direction, source documents and untested status stay visible. These are separate from physical board pinout counts. [Release details](docs/RELEASE-0.12.0.md).
-
-## Parrot OS one-line install
-
-On a 64-bit Intel or AMD laptop running Parrot OS, open a terminal as your normal desktop user and run this command.
-
-```sh
-bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolutions/BWM-Technical-Reference-Guide/main/scripts/install-parrot.sh) && bash -c "$setup"'
-```
+Black Wire and Valleytech logos belong to their creator. Manufacturer names and trademarks identify the referenced hardware. Their appearance does not imply endorsement.
