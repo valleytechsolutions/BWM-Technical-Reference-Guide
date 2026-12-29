@@ -13,6 +13,8 @@ export function visitReferenceText(record, visit) {
   for (const source of record.sources || []) link(source);
   for (const spec of record.specifications || []) link(spec);
   for (const asset of record.assets || []) {
+    visit(asset, 'license');
+    visit(asset, 'creator');
     visit(asset, 'url');
     visit(asset, 'sources');
   }
@@ -91,6 +93,15 @@ export function restoreAssetNotes(catalog) {
       for (const asset of record.assets || []) {
         restore(asset, 'noteIndex', 'notes', notes, record.id);
         for (const field of assetTextFields) restore(asset, field + 'Index', field, text, record.id);
+        if (catalog.originalDirectories && Array.isArray(asset.originals)) {
+          asset.originals = asset.originals.map(entry => {
+            if (typeof entry === 'string') return entry;
+            if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[1] !== 'string') {
+              throw new Error('Invalid original reference path for ' + record.id);
+            }
+            return lookup(catalog.originalDirectories, entry[0], 'originals', record.id) + entry[1];
+          });
+        }
         if (asset.deriveThumb) {
           const thumb = standardThumbnail(asset.hash, group === catalog.makerParts);
           if (!thumb) throw new Error('Invalid thumbnail hash for ' + record.id);
@@ -109,6 +120,7 @@ export function restoreAssetNotes(catalog) {
       }
     }
   }
+  delete catalog.originalDirectories;
   delete catalog.sharedAssetNotes;
   delete catalog.sharedAssetText;
   delete catalog.sharedReferenceText;

@@ -162,12 +162,34 @@ export function splitCatalog(catalog) {
     }
     return lean;
   };
+  // Resolve the search-text decision with full paths first. Compress only the
+  // transport copy and keep the filename and the exact original separators.
+  const boards = catalog.boards?.map(stripBoard);
+  const makerParts = catalog.makerParts?.map(record => strip(record, true));
+  const directories = textDictionary(28);
+  const prefix = path => typeof path === 'string' && path.match(/^[^/]+\/[^/]+\//)?.[0];
+  if (!catalog.originalDirectories) {
+    const assets = [...(boards || []), ...(makerParts || [])].flatMap(record => record.assets || []);
+    for (const asset of assets) {
+      if (Array.isArray(asset.originals)) asset.originals.forEach(path => directories.count(prefix(path)));
+    }
+    const indexes = directories.indexes();
+    for (const asset of assets) {
+      if (!Array.isArray(asset.originals)) continue;
+      asset.originals = asset.originals.map(path => {
+        const dir = prefix(path);
+        return indexes.has(dir) ? [indexes.get(dir), path.slice(dir.length)] : path;
+      });
+    }
+  }
+  const originalDirectories = [...directories.indexes().keys()];
   return {catalog: {
     ...catalog,
     ...(noteIds.size ? {sharedAssetNotes: [...noteIds.keys()]} : {}),
     ...(textIds.size ? {sharedAssetText: [...textIds.keys()]} : {}),
     ...(referenceIds.size ? {sharedReferenceText: [...referenceIds.keys()]} : {}),
-    ...(Array.isArray(catalog.boards) ? {boards: catalog.boards.map(stripBoard)} : {}),
-    ...(Array.isArray(catalog.makerParts) ? {makerParts: catalog.makerParts.map(record => strip(record, true))} : {})
+    ...(originalDirectories.length ? {originalDirectories} : {}),
+    ...(boards ? {boards} : {}),
+    ...(makerParts ? {makerParts} : {})
   }, pins};
 }

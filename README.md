@@ -49,6 +49,8 @@ bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolution
 
 ## Explore the guide
 
+[Compute module pin assignments and revision notes](https://valleytech-black-wire-guide.pages.dev/wiki/compute-module-connectors/) · [Board datasheets and schematic coverage](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/DOCUMENTATION.md)
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -72,7 +74,7 @@ bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolution
 </tr>
 </table>
 
-**First Edition / 2026** · 5,516 references · 2,407 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
+**First Edition / 2026** · 5,560 references · 2,410 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
 
 <details>
 <summary><strong>Wiring planner and expansion options</strong></summary>

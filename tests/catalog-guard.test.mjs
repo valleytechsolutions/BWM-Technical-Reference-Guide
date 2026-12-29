@@ -276,3 +276,19 @@ test('first-load catalogs omit ingestion metadata while retaining source credits
     assert.deepEqual(JSON.parse(original).boards[0].assets[0].provenance, provenance);
   } finally { await fs.rm(dir, {recursive: true, force: true}); }
 });
+
+test('shared original directories and diagram credits survive a catalog round trip', () => {
+  const coverage = 'Check the hardware revision and connector orientation before use.';
+  const license = 'https://creativecommons.org/licenses/by/4.0/';
+  const creator = 'Kal / Valleytech Solutions and original contributors';
+  const original = {boards: ['a','b'].map(id => ({id, coverage, assets: [{id, creator, license, originals: ['Pinouts and Reference Sheets/03 ESP32/' + id + '/model.png', 'loose.pdf']}]}))};
+  const input = structuredClone(original);
+  const {catalog} = splitCatalog(input);
+  assert.deepEqual(input, original);
+  assert.equal(catalog.boards[0].coverage, coverage);
+  assert.deepEqual(catalog.boards[0].assets[0].originals, [[0, 'a/model.png'], 'loose.pdf']);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  assert.ok(Number.isInteger(catalog.boards[0].assets[0].licenseIndex));
+  assert.ok(Number.isInteger(catalog.boards[1].assets[0].creatorIndex));
+  assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), original);
+});
