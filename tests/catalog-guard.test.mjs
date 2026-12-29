@@ -277,6 +277,14 @@ test('first-load catalogs omit ingestion metadata while retaining source credits
   } finally { await fs.rm(dir, {recursive: true, force: true}); }
 });
 
+test('a current pin cannot hide a stale collection label', () => {
+  const source = {snapshot: '2026.12.17'};
+  const catalog = {editionInfo: {snapshot: source.snapshot}, edition: 'First Edition · 2026 · Collection 2026.12.16'};
+  assert.match(catalogMismatches(catalog, source)[0], /Displayed collection/);
+  catalog.edition = 'First Edition · 2026 · Collection 2026.12.17';
+  assert.deepEqual(catalogMismatches(catalog, source), []);
+});
+
 test('shared original directories and diagram credits survive a catalog round trip', () => {
   const coverage = 'Check the hardware revision and connector orientation before use.';
   const license = 'https://creativecommons.org/licenses/by/4.0/';

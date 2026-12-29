@@ -30,11 +30,22 @@ const catalog=await fs.readFile('web-release/catalog.json');
 for(const rel of ['catalog.json','pin-connectors.json','wiki/index.html','wiki.css']){
   if(!await published(rel,hash(await fs.readFile('web-release/'+rel))))throw Error('Published bytes differ: '+rel);
 }
-const html=await(await get(production)).text();
+// The unversioned storefront entry can reach an edge after the versioned files.
+// Keep checking the same URL visitors use and require every expected asset.
 const localHTML=await fs.readFile('web-release/index.html','utf8');
-for(const m of localHTML.matchAll(/(?:src|href)="([^\"]*assets\/[^\"]+)"/g)){
-  if(!html.includes(m[1]))throw Error('Production entry page references old assets.');
-  const rel=m[1].replace(/^\//,'');
+const entryAssets=[...localHTML.matchAll(/(?:src|href)="([^"]*assets\/[^"]+)"/g)].map(m=>m[1]);
+if(!entryAssets.length)throw Error('Local entry page has no application assets.');
+let entryCurrent=false;
+for(let attempt=0;attempt<18;attempt++){
+  try{
+    const html=await(await get(production)).text();
+    if(entryAssets.every(asset=>html.includes(asset))){entryCurrent=true;break;}
+  }catch{}
+  await new Promise(resolve=>setTimeout(resolve,5000));
+}
+if(!entryCurrent)throw Error('Production entry page references old assets.');
+for(const asset of entryAssets){
+  const rel=asset.replace(/^\//,'');
   if(!await published(rel,hash(await fs.readFile('web-release/'+rel))))throw Error('Published app asset differs: '+rel);
 }
 const boards=JSON.parse(catalog).boards;

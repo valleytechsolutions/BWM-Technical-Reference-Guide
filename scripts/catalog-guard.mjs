@@ -7,6 +7,8 @@ import {PIN_FILE, splitCatalog} from './catalog-split.mjs';
 const STAT_KEYS = {references: 'referenceEntries', pinouts: 'physicalPinouts', devicesWithFiles: 'devicesWithFiles', makerRecords: 'makerRecords', makerDocumented: 'makerDocumented', makerWithImages: 'makerWithImages', makerNewMedia: 'makerNewMedia', wiringGuides: 'wiringGuides', wiringDiagrams: 'wiringDiagrams'};
 export function catalogMismatches(catalog, source) {
   const problems = [];
+  const label = catalog?.edition?.split(' · Collection ');
+  if (label?.length > 1 && label.at(-1) !== source.snapshot) problems.push('Displayed collection differs from the pinned snapshot');
   if (catalog?.editionInfo?.snapshot !== source.snapshot) problems.push(`snapshot ${catalog?.editionInfo?.snapshot ?? 'missing'}, expected ${source.snapshot}`);
   for (const [key, stat] of Object.entries(STAT_KEYS)) if (source[key] != null && catalog?.stats?.[stat] !== source[key]) problems.push(`${stat} ${catalog?.stats?.[stat] ?? 'missing'}, expected ${source[key]}`);
   if (source.makerRecords != null && (catalog?.makerParts || []).length !== source.makerRecords) problems.push(`${(catalog?.makerParts || []).length} maker records loaded, expected ${source.makerRecords}`);
