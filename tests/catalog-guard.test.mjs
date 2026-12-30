@@ -300,3 +300,17 @@ test('shared original directories and diagram credits survive a catalog round tr
   assert.ok(Number.isInteger(catalog.boards[1].assets[0].creatorIndex));
   assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), original);
 });
+
+test('shared board and module notes round-trip without losing revision warnings', () => {
+  const coverage = 'Two connector assignments disagree. Leave them disconnected.';
+  const revision = 'PCB revision 1.1 only. Check the lower silkscreen.';
+  const source = {boards: [{id:'a', coverage, revision}], makerParts: [{id:'b', coverage, revision}]};
+  const {catalog} = splitCatalog(source);
+  assert.ok(Number.isInteger(catalog.boards[0].revisionIndex));
+  assert.equal(catalog.boards[0].revisionIndex, catalog.makerParts[0].revisionIndex);
+  assert.equal(source.boards[0].coverage, coverage);
+  const invalid = structuredClone(catalog);
+  invalid.boards[0].revisionIndex = 999;
+  assert.throws(() => restoreAssetNotes(invalid), /Invalid|Missing/);
+  assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), source);
+});

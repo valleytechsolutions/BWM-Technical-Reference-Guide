@@ -8,6 +8,8 @@ export function visitReferenceText(record, visit) {
     for (const field of ['url', 'label', 'title', 'locator', 'review', 'revision',
       'rights', 'rightsSource', 'description', 'sourcePage', 'originalUrl']) visit(item, field);
   }
+  // Repeated board-level revisions share the link dictionary.
+  visit(record, 'revision');
   visit(record, 'notes');
   visit(record, 'sources');
   for (const source of record.sources || []) link(source);

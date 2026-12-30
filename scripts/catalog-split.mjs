@@ -52,7 +52,7 @@ export function splitCatalog(catalog) {
   const pins = {};
   const notes = textDictionary(60);
   const text = textDictionary(28);
-  const references = textDictionary(28);
+  const references = textDictionary(20);
   for (const group of [catalog.boards, catalog.makerParts]) {
     if (!Array.isArray(group)) continue;
     for (const record of group) {
