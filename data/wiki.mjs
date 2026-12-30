@@ -3,7 +3,7 @@ export const articles = [
  {
   "slug": "compute-module-connectors",
   "title": "Compute module connectors and schematics",
-  "description": "First Edition / 2026 · Digital collection 2026.12.19",
+  "description": "First Edition / 2026 · Digital collection 2026.12.20",
   "sections": [
     {
       "heading": "Choose the module before the carrier",
@@ -16,6 +16,78 @@ export const articles = [
         [
           "Contact assignments",
           "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/compute-module-contacts.csv"
+        ]
+      ]
+    },
+    {
+      "heading": "Find pin 1 on a Banana Pi",
+      "text": "Hold the component side toward you. Turn the board until the expansion header is on the right. On these six sheets pin 1 is at the top of the inner column and pin 2 is beside it at the edge. Match the locator first. On the M2 Zero the microSD socket should be at the top. On the R64 the Ethernet ports should be at the top.",
+      "links": [
+        [
+          "Banana Pi BPI-M2 Zero",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-m2-zero"
+        ],
+        [
+          "Banana Pi BPI-R64",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-r64"
+        ],
+        [
+          "Banana Pi BPI-F3",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-f3"
+        ],
+        [
+          "Banana Pi BPI-R3",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-r3"
+        ],
+        [
+          "Banana Pi BPI-R4",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-r4"
+        ],
+        [
+          "Banana Pi BPI-M2C",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-m2c"
+        ]
+      ]
+    },
+    {
+      "heading": "Read the two faces of AIM7",
+      "text": "Hold the gold edge at the bottom and match the key. CON2 on the ArmSoM AIM7 V1.2 runs from 1 to 259 in odd steps on the component side. Flip it left to right. The underside runs from 260 to 2 in even steps. The separate 40-pin drawing describes a carrier.",
+      "links": [
+        [
+          "Banana Pi BPI-AIM7",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-aim7"
+        ]
+      ]
+    },
+    {
+      "heading": "Probe the Pi Zero 2 W underside",
+      "text": "Hold the solder side toward you with the two header rows along the top. The 23 numbered points on this sheet are guide IDs. Read the pad name and the X and Y distances from the lower left. Internal supply pads are not general-purpose power inputs.",
+      "links": [
+        [
+          "Raspberry Pi Zero 2 W",
+          "https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-zero-2-w"
+        ]
+      ]
+    },
+    {
+      "heading": "Check the header and the circuit",
+      "text": "The C200 V1.11 routes pin 26 to SPI0_CS1 despite the ADC label on the connector symbol. On Lichee Pi 4A carrier 51602 distinguish the top J2501 row from J2500 beneath it and check I/O levels. For the Duo Module 01 EVB check J7 pin 8 before reset. Longan Pi 3H uses USB-C at the top and pin 1 at the bottom of the inner column.",
+      "links": [
+        [
+          "Radxa C200",
+          "https://valleytech-black-wire-guide.pages.dev/?board=radxa-other-sbc-c200"
+        ],
+        [
+          "Sipeed Lichee Pi 4A",
+          "https://valleytech-black-wire-guide.pages.dev/?board=sipeed-lichee-pi-4a"
+        ],
+        [
+          "Milk-V Duo Module 01 EVB",
+          "https://valleytech-black-wire-guide.pages.dev/?board=milk-v-other-sbc-duo-module-01-evb"
+        ],
+        [
+          "Sipeed Longan Pi 3H",
+          "https://valleytech-black-wire-guide.pages.dev/?board=sipeed-longan-pi-3h"
         ]
       ]
     },
@@ -238,6 +310,18 @@ export const articles = [
         [
           "Module and SBC document evidence",
           "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/module-documentation-2026.12.19.json"
+        ],
+        [
+          "SBC and module coverage by board",
+          "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/sbc-module-coverage.csv"
+        ],
+        [
+          "Physical drawings and revision notes",
+          "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/COMPUTE-MODULES.md#physical-drawings"
+        ],
+        [
+          "Board document reviews for 2026.12.20",
+          "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/module-documentation-2026.12.20.json"
         ]
       ]
     }

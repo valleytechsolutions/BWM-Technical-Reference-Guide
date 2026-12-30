@@ -6,7 +6,7 @@ Board pinouts, manufacturer source files and power data. Every reference keeps i
 
 - [Wiring planner](https://valleytech-black-wire-guide.pages.dev/?tab=planner) — Combine compatible modules, trace shared pins and check the power budget.
 - [Wiring & protocols](Wiring.md) — Original connection diagrams and practical guides.
-- [Compute module connectors and schematics](compute-module-connectors.md) — First Edition / 2026 · Digital collection 2026.12.19
+- [Compute module connectors and schematics](compute-module-connectors.md) — First Edition / 2026 · Digital collection 2026.12.20
 - [Cardputer Zero and GPIO headers](cardputer-zero-and-gpio-headers.md) — First Edition / 2026 · Digital collection 2026.12.16
 - [GPIO headers and board pads](gpio-headers-and-board-pads.md) — First Edition / 2026 · Digital collection 2026.12.15
 - [Exposed pads and expansion headers](exposed-pads-and-expansion-headers.md) — First Edition / 2026 · Digital collection 2026.12.14
