@@ -332,3 +332,17 @@ test('link review and availability share a date only when both checks agree', ()
   resources[0].checkedOkOn = 'invalid';
   assert.throws(() => restoreAssetNotes(catalog), /Invalid link check date/);
 });
+
+test('common short review text round-trips while rare wording stays inline', () => {
+  const review = 'Revision B only';
+  const source = {boards: Array.from({length: 8}, (_, i) => ({
+    id: 'r' + i, assets: [{review, revision: 'One-off revision ' + i}],
+    documentation: {resources: [{label: review}]}
+  }))};
+  const {catalog} = splitCatalog(source);
+  assert.equal(catalog.boards[0].assets[0].revision, 'One-off revision 0');
+  assert.equal(catalog.sharedAssetText[catalog.boards[0].assets[0].reviewIndex], review);
+  assert.equal(catalog.sharedReferenceText[catalog.boards[0].documentation.resources[0].labelIndex], review);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), source);
+});

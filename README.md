@@ -33,7 +33,7 @@ These are planning tools. Check your exact hardware, available current and manuf
 
 **Parrot OS on an Intel or AMD 64-bit laptop** — Use the [one-line install command](#parrot-os-one-line-install) to install the latest GitHub release and add **Black Wire Technical Reference Guide** to your desktop and Applications menu.
 
-**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.20.0/Black-Wire-0.20.0-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
+**Windows x64** — [Download and run Windows Setup](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/download/v0.20.1/Black-Wire-0.20.1-windows-x64-setup.exe), then open **Black Wire Technical Reference Guide** from the desktop or Start menu. Rerunning Setup restores a missing desktop shortcut. The installer is unsigned.
 
 [Installer source](scripts/install-parrot.sh) · [Linux DEB, checksums and all release files](https://github.com/valleytechsolutions/BWM-Technical-Reference-Guide/releases/latest) · [Installation and offline use](docs/DOWNLOADS.md)
 
@@ -48,6 +48,8 @@ bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolution
 ```
 
 ## Explore the guide
+
+**Web collection 2026.12.21** adds 14 drawings and 32 document references. [Find pin 1 on a Pi Zero, Orange Pi or BPI-CM6 carrier](https://valleytech-black-wire-guide.pages.dev/wiki/compute-module-connectors/). The [desktop 0.20.1 installers](docs/RELEASE-0.20.1.md) include collection 2026.12.20.
 
 [Compute module pin assignments and revision notes](https://valleytech-black-wire-guide.pages.dev/wiki/compute-module-connectors/) · [Board datasheets and schematic coverage](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/DOCUMENTATION.md)
 
@@ -74,7 +76,7 @@ bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolution
 </tr>
 </table>
 
-**First Edition / 2026** · 5,560 references · 2,410 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
+**First Edition / 2026** · Web collection 2026.12.21 · 5,665 references · 2,442 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
 
 <details>
 <summary><strong>Wiring planner and expansion options</strong></summary>

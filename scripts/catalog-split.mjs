@@ -32,17 +32,19 @@ function compactLink(link) {
 
 // Store only exact repetitions long enough to offset the dictionary entry
 // and its indexes. Preserve the two existing asset dictionaries on disk.
-function textDictionary(minimumLength) {
+function textDictionary(minimumLength, frequentLength = minimumLength) {
   const counts = new Map();
   const count = value => {
-    if (typeof value === 'string' && value.length >= minimumLength) {
+    if (typeof value === 'string' && value.length >= frequentLength) {
       counts.set(value, (counts.get(value) || 0) + 1);
     }
   };
   function indexes() {
     const ids = new Map();
     for (const [value, n] of counts) {
-      if (n > 1) ids.set(value, ids.size);
+      // A shorter string can also pay for its dictionary slot if it recurs
+      // often. Keep short, infrequent strings directly on the record.
+      if (n >= 8 || (n > 1 && value.length >= minimumLength)) ids.set(value, ids.size);
     }
     return ids;
   }
@@ -57,8 +59,8 @@ function stringList(field, value) {
 export function splitCatalog(catalog) {
   const pins = {};
   const notes = textDictionary(60);
-  const text = textDictionary(28);
-  const references = textDictionary(20);
+  const text = textDictionary(28, 13);
+  const references = textDictionary(20, 13);
   for (const group of [catalog.boards, catalog.makerParts]) {
     if (!Array.isArray(group)) continue;
     for (const record of group) {

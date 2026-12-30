@@ -3,19 +3,121 @@ export const articles = [
  {
   "slug": "compute-module-connectors",
   "title": "Compute module connectors and schematics",
-  "description": "First Edition / 2026 · Digital collection 2026.12.20",
+  "description": "First Edition / 2026 · Digital collection 2026.12.21",
   "sections": [
     {
       "heading": "Choose the module before the carrier",
-      "text": "Begin with the exact module revision. Check pin 1, connector name, side of the board and supply references in the manufacturer drawing. A similar outline does not guarantee carrier compatibility. The contact tables cover 8,104 positions across 41 listings, including 48 non-contact key positions. Use the model and revision printed on your board. Contact indexes follow document numbering unless an underside or top view is identified. Unspecified positions remain unresolved.",
+      "text": "Begin with the exact module revision. Check pin 1, connector name, side of the board and supply references in the manufacturer drawing. A similar outline does not guarantee carrier compatibility. The tables list 9,327 positions across two files. The module file covers 8,404 positions, including 48 key positions without contacts. The single-board computer (SBC) file covers 923 header and pad positions. Use the model and revision printed on your board. Contact indexes follow document numbering unless an underside or top view is identified. Unspecified positions remain unresolved.",
       "links": [
         [
           "Module directory and revision notes",
           "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/COMPUTE-MODULES.md"
         ],
         [
-          "Contact assignments",
+          "Module positions",
           "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/compute-module-contacts.csv"
+        ],
+        [
+          "SBC headers and pads",
+          "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/sbc-contacts.csv"
+        ]
+      ]
+    },
+    {
+      "heading": "Read the BPI-CM6 carrier from underneath",
+      "text": "Match the underside of the BPI-CM6 IO carrier to the V1.0 placement drawing. The left socket CN1 starts at 1 and the middle socket CN2 starts at 101, both in the upper left. The lower socket CN6 starts at 201 in the upper right. Turn the carrier 90° counterclockwise to match the CN6 sheet. Check boot straps 210, 212, 216 and 218 before connecting a peripheral. These three drawings show the sockets on the carrier.",
+      "links": [
+        [
+          "Banana Pi BPI-CM6",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-cm6"
+        ]
+      ]
+    },
+    {
+      "heading": "Turn a Raspberry Pi Zero over",
+      "text": "Match the microSD end and the square pin 1 pad on J8. Switch to the solder-side view when probing the back. The two columns trade places. Reserve positions 27 and 28 for HAT identification. The Zero 2 W also has a separate drawing for underside test points.",
+      "links": [
+        [
+          "Raspberry Pi Zero",
+          "https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-zero"
+        ],
+        [
+          "Raspberry Pi Zero W",
+          "https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-zero-w"
+        ],
+        [
+          "Raspberry Pi Zero 2 W",
+          "https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-zero-2-w"
+        ]
+      ]
+    },
+    {
+      "heading": "Identify the Orange Pi header",
+      "text": "On the Zero Plus and R1, point the Ethernet sockets down and locate the square pin 1 pad at the top left of the 26-pin header. The schematics call this CON4 and the wiki calls it CON3. On the Lite, look for CON3. On the 800, look into the rear panel with USB-C on the left. Pin 1 is at the upper left.",
+      "links": [
+        [
+          "Orange Pi Zero Plus",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-zero-plus"
+        ],
+        [
+          "Orange Pi R1",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-r1"
+        ],
+        [
+          "Orange Pi Lite",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-lite"
+        ],
+        [
+          "Orange Pi 800",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-800"
+        ]
+      ]
+    },
+    {
+      "heading": "Check Orange Pi IoT supply rails",
+      "text": "Use the sheet for the exact model. The 2G-IoT J23 drawing marks pin 1 as 2.8 V. Both 3G-IoT variants show VIO28_PMU on J2 pins 1 and 17. Check logic levels before powering a peripheral. On 4G-IoT, SDA2 and SCL2 share the HDMI path.",
+      "links": [
+        [
+          "Orange Pi 2G-IoT",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-2g-iot"
+        ],
+        [
+          "Orange Pi 3G- IoT -A",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-3g-iot-a"
+        ],
+        [
+          "Orange Pi 3G- IoT -B",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-3g-iot-b"
+        ],
+        [
+          "Orange Pi 4G- IoT",
+          "https://valleytech-black-wire-guide.pages.dev/?board=orange-pi-other-sbc-4g-iot"
+        ]
+      ]
+    },
+    {
+      "heading": "Choose the matching source file",
+      "text": "Collection 2026.12.21 adds 14 physical drawings and 32 document references. Check the M1S revision and the ODYSSEY X86J4125 part number before selecting a PDF. Jetson carrier drawings cover the named carrier. Distributor specification sheets are listed separately from manufacturer datasheets. The audit still needs 62 SBC schematics and 254 SBC datasheets, plus 22 module schematics and 31 module datasheets. The drawings were reviewed against source documents and have not been bench tested.",
+      "links": [
+        [
+          "Banana Pi BPI-M1S",
+          "https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-m1s"
+        ],
+        [
+          "Seeed Studio ODYSSEY X86J4125",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-sbc-odyssey-x86j4125"
+        ],
+        [
+          "Seeed Studio ODYSSEY STM32MP135D",
+          "https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-sbc-odyssey-stm32mp135d"
+        ],
+        [
+          "NVIDIA Jetson AGX Thor Developer Kit",
+          "https://valleytech-black-wire-guide.pages.dev/?board=nvidia-other-jetson-agx-thor-developer-kit"
+        ],
+        [
+          "NVIDIA Jetson Orin Nano Developer Kit",
+          "https://valleytech-black-wire-guide.pages.dev/?board=nvidia-other-jetson-orin-nano-developer-kit"
         ]
       ]
     },
@@ -322,6 +424,10 @@ export const articles = [
         [
           "Board document reviews for 2026.12.20",
           "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/module-documentation-2026.12.20.json"
+        ],
+        [
+          "Board document reviews for 2026.12.21",
+          "https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/module-documentation-2026.12.21.json"
         ]
       ]
     }
