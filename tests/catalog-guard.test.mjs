@@ -314,3 +314,21 @@ test('shared board and module notes round-trip without losing revision warnings'
   assert.throws(() => restoreAssetNotes(invalid), /Invalid|Missing/);
   assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), source);
 });
+
+test('link review and availability share a date only when both checks agree', () => {
+  const checked = '2026-12-29';
+  const resource = {checked, availability: {status: 'reachable', http: 200, checked}};
+  const website = {...resource, checked: '2026-11-01'};
+  const docs = {website, resources: [resource, {...resource, checkedOkOn: 'custom'}]};
+  const source = {boards: [{documentation: docs}], makerParts: [{documentation: docs}]};
+  const original = structuredClone(source);
+  const {catalog} = splitCatalog(source);
+  assert.deepEqual(source, original);
+  assert.deepEqual(splitCatalog(catalog).catalog, catalog);
+  const {resources} = catalog.makerParts[0].documentation;
+  assert.deepEqual(resources[0], {checkedOkOn: checked});
+  assert.equal(catalog.boards[0].documentation.website.reachableOn, checked);
+  assert.deepEqual(restoreAssetNotes(JSON.parse(JSON.stringify(catalog))), original);
+  resources[0].checkedOkOn = 'invalid';
+  assert.throws(() => restoreAssetNotes(catalog), /Invalid link check date/);
+});

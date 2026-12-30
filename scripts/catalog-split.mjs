@@ -20,7 +20,13 @@ function compactLink(link) {
   const {availability, ...rest} = link;
   if (availability.status === 'reachable' && availability.http === 200 &&
       Object.keys(availability).length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-      !Object.hasOwn(link, 'reachableOn')) return {...rest, reachableOn: date};
+      !Object.hasOwn(link, 'reachableOn')) {
+    if (link.checked === date && !Object.hasOwn(link, 'checkedOkOn')) {
+      const {checked: checkedOkOn, ...other} = rest;
+      return {...other, checkedOkOn};
+    }
+    return {...rest, reachableOn: date};
+  }
   return timestamp ? {...link, availability: {...availability, checked: date}} : link;
 }
 

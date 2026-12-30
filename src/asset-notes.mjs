@@ -44,7 +44,14 @@ export function standardThumbnail(hash, maker) {
 // Expand the freshly parsed catalog once, before exposing any board to the UI.
 export function restoreAssetNotes(catalog) {
   function restoreLink(link) {
-    if (!link || !Object.hasOwn(link, 'reachableOn') || Object.hasOwn(link, 'availability')) return;
+    if (!link || Object.hasOwn(link, 'availability')) return;
+    // The editorial review and HTTP check sometimes share the same date.
+    if (Object.hasOwn(link, 'checkedOkOn') && !Object.hasOwn(link, 'checked') &&
+        !Object.hasOwn(link, 'reachableOn')) {
+      link.reachableOn = link.checked = link.checkedOkOn;
+      delete link.checkedOkOn;
+    }
+    if (!Object.hasOwn(link, 'reachableOn')) return;
     if (typeof link.reachableOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(link.reachableOn)) {
       throw new Error('Invalid link check date');
     }
