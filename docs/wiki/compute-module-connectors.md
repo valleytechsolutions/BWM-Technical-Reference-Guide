@@ -1,12 +1,48 @@
 # Compute module connectors and schematics
 
-First Edition / 2026 · Digital collection 2026.12.21
+First Edition / 2026 · Digital collection 2026.12.22
 
 ## Choose the module before the carrier
 
-Begin with the exact module revision. Check pin 1, connector name, side of the board and supply references in the manufacturer drawing. A similar outline does not guarantee carrier compatibility. The tables list 9,327 positions across two files. The module file covers 8,404 positions, including 48 key positions without contacts. The single-board computer (SBC) file covers 923 header and pad positions. Use the model and revision printed on your board. Contact indexes follow document numbering unless an underside or top view is identified. Unspecified positions remain unresolved.
+Begin with the exact module revision. Check pin 1, connector name, side of the board and supply references in the manufacturer drawing. A similar outline does not guarantee carrier compatibility. The tables list 9,388 positions across two files. The module file covers 8,404 positions on 42 listings, including 48 key positions without contacts. The single-board computer (SBC) file covers 984 header and pad positions on 31 listings. Use the model and revision printed on your board. Contact indexes follow document numbering unless an underside or top view is identified. Unspecified positions remain unresolved.
 
 [Module directory and revision notes](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/COMPUTE-MODULES.md) · [Module positions](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/compute-module-contacts.csv) · [SBC headers and pads](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/sbc-contacts.csv)
+
+## Compare board specifications
+
+Start with the processor and memory, then follow the linked manufacturer table or manual to check the exact board revision. The comparison covers 183 listings across five brands, including 56 Banana Pi, 58 FriendlyELEC, 48 Orange Pi, 16 Radxa and 5 Raspberry Pi. A specification summary leaves the manufacturer datasheet requirement open.
+
+[Compare the boards](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/BOARD-SPECIFICATIONS.md) · [Printable comparison PDF](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/BOARD-SPECIFICATIONS.pdf)
+
+## Find the underside test points on a Raspberry Pi
+
+Start with the printed board revision. On the Zero 1.3, orient the camera connector to the left. On the 3 Model B and B+, put Ethernet at the lower left. On the 4 Model B, put Ethernet at the upper left. Match the PP or TP number beside each pad. The sheets cover 56 selected points across these four boards. Keep external drive signals off the test points.
+
+[Raspberry Pi Zero](https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-zero) · [Raspberry Pi 3 Model B](https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-rpi3-b) · [Raspberry Pi 3 Model B+](https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-3-model-b) · [Raspberry Pi 4 Model B](https://valleytech-black-wire-guide.pages.dev/?board=raspberry-pi-raspberry-pi-sbc-4-model-b)
+
+## Read the Radxa carrier sockets
+
+Use the socket view with the module removed. Match the IO board revision and locate the marked corner before rotating the board as shown. For example, CM3 V1.3 connector J69 mates with U33A on the V1.33 carrier. Check both sides of the connection. A carrier may route a contact marked NC on the module.
+
+[Radxa CM3](https://valleytech-black-wire-guide.pages.dev/?board=radxa-cm3) · [Radxa CM3I](https://valleytech-black-wire-guide.pages.dev/?board=radxa-cm3i) · [Radxa CM4](https://valleytech-black-wire-guide.pages.dev/?board=radxa-cm4) · [Radxa CM5](https://valleytech-black-wire-guide.pages.dev/?board=radxa-cm5)
+
+## Check a Banana Pi header against its circuit
+
+On the R4 Pro, use the WPS end to locate pin 1. On the RV2, J3 starts below J5. Check any links marked DNI before using UART or JTAG. On the M8, check contact 18 against the circuit. Its net label reads HD-PIN17.
+
+[Banana Pi BPI-R4 Pro](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-r4-pro) · [Banana Pi BPI-RV2](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-rv2) · [Banana Pi BPI-M8](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-m8)
+
+## Identify the socket before connecting a module
+
+On R4 Lite and OpenWrt One, find the clipped corner and check the GND and 5V0 labels. The AN position has no connection on the documented standard builds. For VP10, select the drawing for the encoder, control inputs and outputs, debug port or power and motor block. Each VP10 drawing looks into the connector on the board. The mating plug face reverses left and right.
+
+[Banana Pi BPI-R4 Lite](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-r4-lite) · [OpenWrt One](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-openwrt-one) · [Banana Pi BPI-VP10](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-vp10)
+
+## Check the evidence and remaining gaps
+
+Collection 2026.12.22 adds 26 drawings covering 1,511 positions. The 195 references include 183 board specification links and 12 assembly or circuit documents. The drawings were checked against published sources. Physical testing remains open. The audit still needs 62 SBC schematics and 254 SBC datasheets, plus 22 module schematics and 31 module datasheets.
+
+[Drawing sources and orientation](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/header-orientation-2026.12.22.json) · [Document reviews](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/module-documentation-2026.12.22.json) · [Coverage by board](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/catalog/sbc-module-coverage.csv)
 
 ## Read the BPI-CM6 carrier from underneath
 
@@ -34,7 +70,7 @@ Use the sheet for the exact model. The 2G-IoT J23 drawing marks pin 1 as 2.8 V. 
 
 ## Choose the matching source file
 
-Collection 2026.12.21 adds 14 physical drawings and 32 document references. Check the M1S revision and the ODYSSEY X86J4125 part number before selecting a PDF. Jetson carrier drawings cover the named carrier. Distributor specification sheets are listed separately from manufacturer datasheets. The audit still needs 62 SBC schematics and 254 SBC datasheets, plus 22 module schematics and 31 module datasheets. The drawings were reviewed against source documents and have not been bench tested.
+Collection 2026.12.21 adds 14 physical drawings and 32 document references. Check the M1S revision and the ODYSSEY X86J4125 part number before selecting a PDF. Jetson carrier drawings cover the named carrier. Distributor specification sheets are listed separately from manufacturer datasheets. The drawings were reviewed against source documents and have not been bench tested.
 
 [Banana Pi BPI-M1S](https://valleytech-black-wire-guide.pages.dev/?board=banana-pi-other-sbc-bpi-m1s) · [Seeed Studio ODYSSEY X86J4125](https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-sbc-odyssey-x86j4125) · [Seeed Studio ODYSSEY STM32MP135D](https://valleytech-black-wire-guide.pages.dev/?board=seeed-studio-other-sbc-odyssey-stm32mp135d) · [NVIDIA Jetson AGX Thor Developer Kit](https://valleytech-black-wire-guide.pages.dev/?board=nvidia-other-jetson-agx-thor-developer-kit) · [NVIDIA Jetson Orin Nano Developer Kit](https://valleytech-black-wire-guide.pages.dev/?board=nvidia-other-jetson-orin-nano-developer-kit)
 

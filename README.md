@@ -49,7 +49,7 @@ bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolution
 
 ## Explore the guide
 
-**Web collection 2026.12.21** adds 14 drawings and 32 document references. [Find pin 1 on a Pi Zero, Orange Pi or BPI-CM6 carrier](https://valleytech-black-wire-guide.pages.dev/wiki/compute-module-connectors/). The [desktop 0.20.1 installers](docs/RELEASE-0.20.1.md) include collection 2026.12.20.
+**Web collection 2026.12.22** adds [Raspberry Pi underside pads, Radxa sockets and Banana Pi connectors](https://valleytech-black-wire-guide.pages.dev/wiki/compute-module-connectors/). Explore 26 new drawings covering 1,511 positions. [Compare 183 boards](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/BOARD-SPECIFICATIONS.md) or [open the printable PDF](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/docs/BOARD-SPECIFICATIONS.pdf). The [desktop 0.20.1 installers](docs/RELEASE-0.20.1.md) include collection 2026.12.20.
 
 [Compute module pin assignments and revision notes](https://valleytech-black-wire-guide.pages.dev/wiki/compute-module-connectors/) · [Board datasheets and schematic coverage](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/DOCUMENTATION.md)
 
@@ -76,7 +76,7 @@ bash -c 'setup=$(curl -fsSL https://raw.githubusercontent.com/valleytechsolution
 </tr>
 </table>
 
-**First Edition / 2026** · Web collection 2026.12.21 · 5,665 references · 2,442 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
+**First Edition / 2026** · Web collection 2026.12.22 · 5,691 references · 2,468 pinout image entries · 1,058 maker listings. The [collection manifest](data/library-source.json) records the digital snapshot separately from the application version. The library includes partial references and shared diagrams. Use the [coverage report](https://github.com/valleytechsolutions/black-wire-pinouts/blob/main/PINOUT_COVERAGE.md) to see what still needs work.
 
 <details>
 <summary><strong>Wiring planner and expansion options</strong></summary>
